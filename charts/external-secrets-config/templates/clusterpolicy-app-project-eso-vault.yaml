@@ -68,6 +68,7 @@ spec:
     generate:
       generateExisting: true
       synchronize: true
+      orphanDownstreamOnPolicyDelete: true
       apiVersion: external-secrets.io/v1beta1
       kind: SecretStore
       name: vault-hub01
@@ -105,6 +106,7 @@ spec:
     generate:
       generateExisting: true
       synchronize: true
+      orphanDownstreamOnPolicyDelete: true
       apiVersion: rbac.authorization.k8s.io/v1
       kind: ClusterRoleBinding
       name: '{{`{{ request.object.metadata.name }}`}}-auth-delegator'

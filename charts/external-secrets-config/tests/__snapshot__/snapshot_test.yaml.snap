@@ -136,6 +136,7 @@ manifests should match snapshot:
             kind: SecretStore
             name: vault-hub01
             namespace: '{{ request.object.metadata.name }}'
+            orphanDownstreamOnPolicyDelete: true
             synchronize: true
           match:
             all:
@@ -161,6 +162,7 @@ manifests should match snapshot:
             generateExisting: true
             kind: ClusterRoleBinding
             name: '{{ request.object.metadata.name }}-auth-delegator'
+            orphanDownstreamOnPolicyDelete: true
             synchronize: true
           match:
             all:
@@ -192,7 +194,7 @@ manifests should match snapshot:
                 deletionPolicy: Orphan
                 forProvider:
                   name: apc-d-svc-vie
-                  policy: |2
+                  policy: |
                     path "apc/d/\{{identity.entity.aliases.{{ request.object.status.atProvider.accessor }}.metadata.service_account_namespace}}/*" {
                       capabilities = ["read", "list"]
                     }
@@ -207,6 +209,7 @@ manifests should match snapshot:
             generateExisting: true
             kind: Policy
             name: apc-d-svc-vie
+            orphanDownstreamOnPolicyDelete: true
             synchronize: true
           match:
             any:
@@ -324,7 +327,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: external-secrets-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: external-secrets-config
-        helm.sh/chart: external-secrets-config-1.5.0
+        helm.sh/chart: external-secrets-config-1.5.1
       name: external-secrets-config-auth-delegator
     roleRef:
       apiGroup: rbac.authorization.k8s.io
@@ -376,7 +379,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: external-secrets-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: external-secrets-config
-        helm.sh/chart: external-secrets-config-1.5.0
+        helm.sh/chart: external-secrets-config-1.5.1
       name: external-secrets-config-ca-certificates
       namespace: apc-external-secrets-operator
   11: |
@@ -387,7 +390,7 @@ manifests should match snapshot:
     spec:
       forProvider:
         name: apc-platform-d-external-secrets-operator
-        policy: |2
+        policy: |
           path "apc-platform/d/*" {
             capabilities = ["create", "read", "update", "patch", "list"]
           }

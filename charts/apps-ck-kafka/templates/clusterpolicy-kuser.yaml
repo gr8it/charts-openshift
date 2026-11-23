@@ -31,6 +31,7 @@ spec:
                   kafka-user-sync: "true"
       generate:
         synchronize: true
+        orphanDownstreamOnPolicyDelete: true
         generateExisting: true
         foreach:
           - list: 'request.object.metadata.annotations."sync-kafkauser-to-appns" | parse_json(@)'

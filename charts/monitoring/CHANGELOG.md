@@ -5,6 +5,14 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.3] - 2026-11-23
+
+_([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
+
+### Changed
+
+- `orphanDownstreamOnPolicyDelete: true` on synchronized generate rules of `cluster-policy-application`, `cluster-policy-cluster-monitoring`, `cluster-policy-non-application`, so the generated resources are kept when the ClusterPolicy is replaced by its Kyverno CEL policy
+
 ## [1.3.2] - 2026-10-28
 
 _([SPEXAPC-28123](https://aspecta.atlassian.net/browse/SPEXAPC-28123))_
