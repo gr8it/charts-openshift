@@ -119,3 +119,19 @@ tests:
       - equal:
           path: spec.template.spec.containers[2].env[2].value
           value: "no"
+
+  - it: Quay config sets the default Prometheus Pushgateway URL
+    template: templates/secret-quay-config.yaml
+    asserts:
+      - matchRegex:
+          path: stringData["config.yaml"]
+          pattern: '(?m)^PROMETHEUS_PUSHGATEWAY_URL: "http://localhost:9091"$'
+
+  - it: Quay config uses a custom Prometheus Pushgateway URL
+    template: templates/secret-quay-config.yaml
+    set:
+      quayConfig.prometheusPushgatewayUrl: http://pushgateway.example.com:9091
+    asserts:
+      - matchRegex:
+          path: stringData["config.yaml"]
+          pattern: '(?m)^PROMETHEUS_PUSHGATEWAY_URL: "http://pushgateway.example.com:9091"$'

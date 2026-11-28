@@ -32,7 +32,7 @@
       "default": []
     },
     "vaultPath": {
-      "type": ["string","null"],
+      "type": ["string", "null"],
       "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+){2,}$",
       "minLength": 1
     },
@@ -99,7 +99,7 @@
       "additionalProperties": true
     },
     "nameOverride": {
-      "type": ["string","null"],
+      "type": ["string", "null"],
       "description": "Overrides chart name - used for templating resource names",
       "pattern": "^[a-z0-9\\-]+$",
       "minLength": 3
@@ -141,6 +141,12 @@
           "description": "Superuser name",
           "pattern": "^[a-z][a-z0-9_\\-]+$",
           "minLength": 3
+        },
+        "prometheusPushgatewayUrl": {
+          "type": "string",
+          "description": "Prometheus Pushgateway URL Quay pushes its metrics to",
+          "pattern": "^https?://",
+          "minLength": 8
         }
       }
     },
@@ -148,7 +154,7 @@
       "description": "List of registries to be used for image proxying",
       "allOf": [
         { "$ref": "#/$definitions/stringArray" },
-        { "minItems": 1, "items": { "pattern": "^[^:/]+$" }}
+        { "minItems": 1, "items": { "pattern": "^[^:/]+$" } }
       ]
     },
     "vault": {
@@ -161,7 +167,7 @@
           "$ref": "#/$definitions/vaultPath"
         },
         "clusterPullSecretPath": {
-          "type": ["object","null"],
+          "type": ["object", "null"],
           "description": "Map of cluster name to its pull-secret path. Uniqueness across values is enforced in _helpers.tpl",
           "propertyNames": {
             "pattern": "^[A-Za-z][A-Za-z0-9._\\-]+$"
@@ -185,7 +191,7 @@
           "type": "boolean"
         },
         "appName": {
-          "type": ["string","null"],
+          "type": ["string", "null"],
           "anyOf": [
             { "type": "string", "$ref": "#/$definitions/k8sObjName" },
             { "type": "null" }
