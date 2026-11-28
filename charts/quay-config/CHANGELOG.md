@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Set `PROMETHEUS_PUSHGATEWAY_URL` in Quay config, configurable via `quayConfig.prometheusPushgatewayUrl` (default `http://localhost:9091`), see [Red Hat KB 7149670](https://access.redhat.com/kb/7149670).
 
+### Changed
+
+- Bump `apc-global-overrides` dependency to 2.0.1.
+
 ## [1.0.1] - 2026-11-20
 
 ### Added
