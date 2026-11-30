@@ -19,6 +19,7 @@ FEATURE_PROXY_CACHE: true
 FEATURE_UI_V2: true
 FEATURE_USER_CREATION: false
 FEATURE_USER_INITIALIZE: true
+PROMETHEUS_PUSHGATEWAY_URL: {{ .Values.quayConfig.prometheusPushgatewayUrl | quote }}
 REGISTRY_TITLE: {{ .Values.quayConfig.registryTitle | quote }}
 REGISTRY_TITLE_SHORT: {{ .Values.quayConfig.registryTitleShort | quote }}
 SETUP_COMPLETE: true
