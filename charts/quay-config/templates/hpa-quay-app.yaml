@@ -1,0 +1,40 @@
+{{- if .Values.hpa.enabled }}
+---
+# same name as the operator-managed HPA: the operator does not delete its HPAs when the
+# component becomes unmanaged, so ArgoCD takes over the existing object instead of
+# leaving two HPAs targeting the same Deployment (AmbiguousSelector)
+{{- $hpa := .Values.hpa.quay }}
+{{- if gt (int $hpa.minReplicas) (int $hpa.maxReplicas) }}
+{{- fail "hpa.quay.minReplicas must be <= hpa.quay.maxReplicas" }}
+{{- end }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ printf "%s-quay-app" (include "quay-config.name" .) }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "quay-config.labels" . | nindent 4 }}
+  annotations:
+    # apply after the QuayRegistry switched the horizontalpodautoscaler component to unmanaged
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ printf "%s-quay-app" (include "quay-config.name" .) }}
+  minReplicas: {{ $hpa.minReplicas }}
+  maxReplicas: {{ $hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $hpa.targetCPUUtilization }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 90
+{{- end }}

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "title": "Values",
-  "required": ["dbVolumeSize", "vault", "ocImage", "resourcesOverride"],
+  "required": ["dbVolumeSize", "vault", "ocImage", "resourcesOverride", "hpa"],
   "additionalProperties": false,
   "$definitions": {
     "resourceConfig": {
@@ -46,6 +46,20 @@
           "type": "string",
           "description": "Field name to read and update in this cluster Vault secret",
           "minLength": 1
+        }
+      }
+    },
+    "hpaConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minReplicas", "maxReplicas", "targetCPUUtilization"],
+      "properties": {
+        "minReplicas": { "type": "integer", "minimum": 1 },
+        "maxReplicas": { "type": "integer", "minimum": 1 },
+        "targetCPUUtilization": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
         }
       }
     },
@@ -233,6 +247,16 @@
             "requests": { "$ref": "#/$definitions/resourceConfig" }
           }
         }
+      }
+    },
+    "hpa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "quay", "mirror"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "quay": { "$ref": "#/$definitions/hpaConfig" },
+        "mirror": { "$ref": "#/$definitions/hpaConfig" }
       }
     }
   }

@@ -135,3 +135,160 @@ tests:
       - matchRegex:
           path: stringData["config.yaml"]
           pattern: '(?m)^PROMETHEUS_PUSHGATEWAY_URL: "http://pushgateway.example.com:9091"$'
+
+  - it: QuayRegistry keeps operator-managed HPAs by default
+    template: templates/quayregistry.yaml
+    asserts:
+      - contains:
+          path: spec.components
+          content:
+            kind: horizontalpodautoscaler
+            managed: true
+
+  - it: own HPAs are not rendered by default
+    templates:
+      - templates/hpa-quay-app.yaml
+      - templates/hpa-quay-mirror.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: QuayRegistry unmanages the HPA component when enabled, without replicas override
+    template: templates/quayregistry.yaml
+    set:
+      hpa.enabled: true
+    asserts:
+      - contains:
+          path: spec.components
+          content:
+            kind: horizontalpodautoscaler
+            managed: false
+      - equal:
+          path: spec.components[3].kind
+          value: mirror
+      - notExists:
+          path: spec.components[3].overrides.replicas
+      - equal:
+          path: spec.components[7].kind
+          value: quay
+      - notExists:
+          path: spec.components[7].overrides.replicas
+
+  - it: quay-app HPA replaces the operator HPA with default 60 % CPU
+    template: templates/hpa-quay-app.yaml
+    set:
+      hpa.enabled: true
+    asserts:
+      - equal:
+          path: metadata.name
+          value: apc-registry-quay-app
+      - equal:
+          path: metadata.namespace
+          value: quay
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "1"
+      - equal:
+          path: spec.scaleTargetRef.name
+          value: apc-registry-quay-app
+      - equal:
+          path: spec.minReplicas
+          value: 2
+      - equal:
+          path: spec.maxReplicas
+          value: 20
+      - equal:
+          path: spec.metrics
+          value:
+            - type: Resource
+              resource:
+                name: cpu
+                target:
+                  type: Utilization
+                  averageUtilization: 60
+            - type: Resource
+              resource:
+                name: memory
+                target:
+                  type: Utilization
+                  averageUtilization: 90
+
+  - it: quay-app HPA uses configured replicas and CPU target
+    template: templates/hpa-quay-app.yaml
+    set:
+      hpa.enabled: true
+      hpa.quay:
+        minReplicas: 3
+        maxReplicas: 10
+        targetCPUUtilization: 50
+    asserts:
+      - equal:
+          path: spec.minReplicas
+          value: 3
+      - equal:
+          path: spec.maxReplicas
+          value: 10
+      - equal:
+          path: spec.metrics[0].resource.target.averageUtilization
+          value: 50
+
+  - it: quay-app HPA fails when minReplicas > maxReplicas
+    template: templates/hpa-quay-app.yaml
+    set:
+      hpa.enabled: true
+      hpa.quay.minReplicas: 25
+    asserts:
+      - failedTemplate:
+          errorMessage: hpa.quay.minReplicas must be <= hpa.quay.maxReplicas
+
+  - it: quay-mirror HPA replaces the operator HPA with default 90 % CPU
+    template: templates/hpa-quay-mirror.yaml
+    set:
+      hpa.enabled: true
+    asserts:
+      - equal:
+          path: metadata.name
+          value: apc-registry-quay-mirror
+      - equal:
+          path: spec.scaleTargetRef.name
+          value: apc-registry-quay-mirror
+      - equal:
+          path: spec.minReplicas
+          value: 2
+      - equal:
+          path: spec.maxReplicas
+          value: 20
+      - equal:
+          path: spec.metrics[0].resource.target.averageUtilization
+          value: 90
+      - equal:
+          path: spec.metrics[1].resource.target.averageUtilization
+          value: 90
+
+  - it: quay-mirror HPA uses configured replicas and CPU target
+    template: templates/hpa-quay-mirror.yaml
+    set:
+      hpa.enabled: true
+      hpa.mirror:
+        minReplicas: 1
+        maxReplicas: 5
+        targetCPUUtilization: 70
+    asserts:
+      - equal:
+          path: spec.minReplicas
+          value: 1
+      - equal:
+          path: spec.maxReplicas
+          value: 5
+      - equal:
+          path: spec.metrics[0].resource.target.averageUtilization
+          value: 70
+
+  - it: quay-mirror HPA fails when minReplicas > maxReplicas
+    template: templates/hpa-quay-mirror.yaml
+    set:
+      hpa.enabled: true
+      hpa.mirror.minReplicas: 25
+    asserts:
+      - failedTemplate:
+          errorMessage: hpa.mirror.minReplicas must be <= hpa.mirror.maxReplicas
