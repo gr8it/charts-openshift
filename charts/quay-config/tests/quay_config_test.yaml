@@ -144,6 +144,16 @@ tests:
           content:
             kind: horizontalpodautoscaler
             managed: true
+      - equal:
+          path: spec.components[3].kind
+          value: mirror
+      - notExists:
+          path: spec.components[3].overrides.replicas
+      - equal:
+          path: spec.components[7].kind
+          value: quay
+      - notExists:
+          path: spec.components[7].overrides.replicas
 
   - it: own HPAs are not rendered by default
     templates:
@@ -153,7 +163,7 @@ tests:
       - hasDocuments:
           count: 0
 
-  - it: QuayRegistry unmanages the HPA component when enabled, without replicas override
+  - it: QuayRegistry unmanages the HPA component and sets replicas null when enabled
     template: templates/quayregistry.yaml
     set:
       hpa.enabled: true
@@ -166,13 +176,19 @@ tests:
       - equal:
           path: spec.components[3].kind
           value: mirror
-      - notExists:
+      - exists:
           path: spec.components[3].overrides.replicas
+      - equal:
+          path: spec.components[3].overrides.replicas
+          value: null
       - equal:
           path: spec.components[7].kind
           value: quay
-      - notExists:
+      - exists:
           path: spec.components[7].overrides.replicas
+      - equal:
+          path: spec.components[7].overrides.replicas
+          value: null
 
   - it: quay-app HPA replaces the operator HPA with default 60 % CPU
     template: templates/hpa-quay-app.yaml

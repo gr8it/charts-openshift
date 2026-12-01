@@ -14,13 +14,15 @@ spec:
     - kind: clairpostgres
       managed: false
     # hpa.enabled: chart-owned HPAs (hpa-*.yaml) replace the operator-managed ones
-    # replicas override is intentionally not set: quay and mirror always have overrides,
-    # so the operator leaves Deployment replicas to the HPA (equivalent to `replicas: null`)
+    # replicas: null on quay and mirror leaves the Deployment replica count to the HPA (Red Hat custom HPA procedure)
     - kind: horizontalpodautoscaler
       managed: {{ not .Values.hpa.enabled }}
     - kind: mirror
       managed: true
       overrides:
+        {{- if .Values.hpa.enabled }}
+        replicas: null
+        {{- end }}
         resources:
           {{- .Values.resourcesOverride.mirror | toYaml | nindent 10 }}
         env:
@@ -41,6 +43,9 @@ spec:
     - kind: quay
       managed: true
       overrides:
+        {{- if .Values.hpa.enabled }}
+        replicas: null
+        {{- end }}
         resources:
           {{- .Values.resourcesOverride.quay | toYaml | nindent 10 }}
         env:

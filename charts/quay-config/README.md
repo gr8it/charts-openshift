@@ -112,7 +112,7 @@ Quay will generate a new robot account for each individual ocp cluster. Credenti
 With `hpa.enabled: true` the chart owns the `quay-app` and `quay-mirror` HPAs:
 
 - The chart HPAs use the same names as the operator-managed ones (`<registry>-quay-app`, `<registry>-quay-mirror`). The operator does not delete its HPAs when the component becomes unmanaged, so ArgoCD takes over the existing objects instead of leaving two HPAs targeting one Deployment.
-- No `replicas` override is needed: the `quay` and `mirror` components always carry overrides, so the operator leaves the Deployment replica count to the HPA (same effect as `replicas: null` in the [Red Hat docs](https://docs.redhat.com/en/documentation/red_hat_quay/3.17/html/deploying_the_red_hat_quay_operator_on_openshift_container_platform/advanced-configuration)).
+- `overrides.replicas: null` is set on the `quay` and `mirror` components, so the operator leaves the Deployment replica count to the HPA, as required by the [Red Hat custom HPA procedure](https://docs.redhat.com/en/documentation/red_hat_quay/3.17/html/deploying_the_red_hat_quay_operator_on_openshift_container_platform/advanced-configuration).
 - Switching back to `false`: ArgoCD prunes the chart HPAs and the operator re-creates its own on the next reconcile.
 
 ## Quay Monitoring
