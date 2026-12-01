@@ -81,7 +81,7 @@ resourcesOverride:
       memory: 512Mi
   quay:
     limits:
-      cpu: 3
+      cpu: 6
       memory: 10Gi
     requests:
       cpu: 2
@@ -93,3 +93,19 @@ resourcesOverride:
     requests:
       cpu: 200m
       memory: 512Mi
+
+# Own HorizontalPodAutoscalers for quay-app (quay) and quay-mirror (mirror)
+# enabled: false = operator-managed HPAs (fixed 90 % CPU/memory targets), the settings below are ignored
+# enabled: true = QuayRegistry horizontalpodautoscaler component is unmanaged and the chart creates the HPAs
+#   requires Quay operator >= 3.12.5 / 3.13.1 (quay-operator chart pins 3.18.x)
+# targetCPUUtilization is relative to resourcesOverride.<component>.requests.cpu; memory target is fixed at 90 %
+hpa:
+  enabled: false
+  quay:
+    minReplicas: 2
+    maxReplicas: 20
+    targetCPUUtilization: 60
+  mirror:
+    minReplicas: 2
+    maxReplicas: 20
+    targetCPUUtilization: 90

@@ -7,7 +7,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: hub01-quay
     spec:
       deletionPolicy: Delete
@@ -32,7 +32,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-quay-argo-sync
     spec:
       admission: true
@@ -89,7 +89,7 @@ manifests should match snapshot:
     data:
       BOOTSTRAPTOKENSECRET: apc-registry-bootstrap-token
       LABELS: |2
-            helm.sh/chart: quay-config-1.0.2
+            helm.sh/chart: quay-config-1.0.3
             app.kubernetes.io/name: apc-registry
             app.kubernetes.io/instance: quay-config
             app.kubernetes.io/managed-by: Helm
@@ -108,7 +108,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-postinstall-env
       namespace: quay
   5: |
@@ -824,7 +824,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-postinstall-scripts
       namespace: quay
   6: |
@@ -835,7 +835,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-quay-auth-delegator
     roleRef:
       apiGroup: rbac.authorization.k8s.io
@@ -853,7 +853,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-registry-credentials
       namespace: quay
     spec:
@@ -869,6 +869,72 @@ manifests should match snapshot:
         deletionPolicy: Delete
         name: apc-registry-registry-credentials
   8: |
+    apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      annotations:
+        argocd.argoproj.io/sync-wave: "1"
+      labels:
+        app.kubernetes.io/instance: quay-config
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: apc-registry
+        helm.sh/chart: quay-config-1.0.3
+      name: apc-registry-quay-app
+      namespace: quay
+    spec:
+      maxReplicas: 20
+      metrics:
+        - resource:
+            name: cpu
+            target:
+              averageUtilization: 60
+              type: Utilization
+          type: Resource
+        - resource:
+            name: memory
+            target:
+              averageUtilization: 90
+              type: Utilization
+          type: Resource
+      minReplicas: 2
+      scaleTargetRef:
+        apiVersion: apps/v1
+        kind: Deployment
+        name: apc-registry-quay-app
+  9: |
+    apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      annotations:
+        argocd.argoproj.io/sync-wave: "1"
+      labels:
+        app.kubernetes.io/instance: quay-config
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: apc-registry
+        helm.sh/chart: quay-config-1.0.3
+      name: apc-registry-quay-mirror
+      namespace: quay
+    spec:
+      maxReplicas: 20
+      metrics:
+        - resource:
+            name: cpu
+            target:
+              averageUtilization: 90
+              type: Utilization
+          type: Resource
+        - resource:
+            name: memory
+            target:
+              averageUtilization: 90
+              type: Utilization
+          type: Resource
+      minReplicas: 2
+      scaleTargetRef:
+        apiVersion: apps/v1
+        kind: Deployment
+        name: apc-registry-quay-mirror
+  10: |
     apiVersion: batch/v1
     kind: Job
     metadata:
@@ -881,7 +947,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-init-admin
       namespace: quay
     spec:
@@ -892,7 +958,7 @@ manifests should match snapshot:
             app.kubernetes.io/instance: quay-config
             app.kubernetes.io/managed-by: Helm
             app.kubernetes.io/name: apc-registry
-            helm.sh/chart: quay-config-1.0.2
+            helm.sh/chart: quay-config-1.0.3
         spec:
           containers:
             - command:
@@ -901,7 +967,7 @@ manifests should match snapshot:
               env:
                 - name: PUSHSECRETLABELS
                   value: |2
-                        helm.sh/chart: quay-config-1.0.2
+                        helm.sh/chart: quay-config-1.0.3
                         app.kubernetes.io/name: apc-registry
                         app.kubernetes.io/instance: quay-config
                         app.kubernetes.io/managed-by: Helm
@@ -963,7 +1029,7 @@ manifests should match snapshot:
                 defaultMode: 493
                 name: apc-registry-postinstall-scripts
               name: postinstall-scripts
-  9: |
+  11: |
     apiVersion: batch/v1
     kind: Job
     metadata:
@@ -976,7 +1042,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-init-organizations
       namespace: quay
     spec:
@@ -987,7 +1053,7 @@ manifests should match snapshot:
             app.kubernetes.io/instance: quay-config
             app.kubernetes.io/managed-by: Helm
             app.kubernetes.io/name: apc-registry
-            helm.sh/chart: quay-config-1.0.2
+            helm.sh/chart: quay-config-1.0.3
         spec:
           containers:
             - command:
@@ -1251,7 +1317,7 @@ manifests should match snapshot:
               name: postinstall-scripts
             - emptyDir: {}
               name: bootstrap-token
-  10: |
+  12: |
     apiVersion: batch/v1
     kind: Job
     metadata:
@@ -1264,7 +1330,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-prune-organizations
       namespace: quay
     spec:
@@ -1275,7 +1341,7 @@ manifests should match snapshot:
             app.kubernetes.io/instance: quay-config
             app.kubernetes.io/managed-by: Helm
             app.kubernetes.io/name: apc-registry
-            helm.sh/chart: quay-config-1.0.2
+            helm.sh/chart: quay-config-1.0.3
         spec:
           containers:
             - command:
@@ -1396,7 +1462,7 @@ manifests should match snapshot:
               name: postinstall-scripts
             - emptyDir: {}
               name: bootstrap-token
-  11: |
+  13: |
     apiVersion: batch/v1
     kind: Job
     metadata:
@@ -1409,7 +1475,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-init-robots
       namespace: quay
     spec:
@@ -1420,7 +1486,7 @@ manifests should match snapshot:
             app.kubernetes.io/instance: quay-config
             app.kubernetes.io/managed-by: Helm
             app.kubernetes.io/name: apc-registry
-            helm.sh/chart: quay-config-1.0.2
+            helm.sh/chart: quay-config-1.0.3
         spec:
           containers:
             - command:
@@ -1683,7 +1749,7 @@ manifests should match snapshot:
               name: bootstrap-token
             - emptyDir: {}
               name: vault-cli
-  12: |
+  14: |
     apiVersion: networking.k8s.io/v1
     kind: NetworkPolicy
     metadata:
@@ -1691,7 +1757,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-allow-proxy
       namespace: quay
     spec:
@@ -1704,7 +1770,7 @@ manifests should match snapshot:
       podSelector: {}
       policyTypes:
         - Egress
-  13: |
+  15: |
     apiVersion: external-secrets.io/v1alpha1
     kind: PushSecret
     metadata:
@@ -1715,7 +1781,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-quayadmin
       namespace: quay
     spec:
@@ -1732,7 +1798,7 @@ manifests should match snapshot:
         secret:
           name: apc-registry-quayadmin
       updatePolicy: Replace
-  14: |
+  16: |
     apiVersion: external-secrets.io/v1alpha1
     kind: PushSecret
     metadata:
@@ -1743,7 +1809,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-robot-accounts
       namespace: quay
     spec:
@@ -1760,7 +1826,7 @@ manifests should match snapshot:
         secret:
           name: apc-registry-robot-accounts
       updatePolicy: Replace
-  15: |
+  17: |
     apiVersion: quay.redhat.com/v1
     kind: QuayRegistry
     metadata:
@@ -1768,7 +1834,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry
       namespace: quay
     spec:
@@ -1778,7 +1844,7 @@ manifests should match snapshot:
         - kind: clairpostgres
           managed: false
         - kind: horizontalpodautoscaler
-          managed: true
+          managed: false
         - kind: mirror
           managed: true
           overrides:
@@ -1789,6 +1855,7 @@ manifests should match snapshot:
                 value: http://proxy.example.com:3128
               - name: NO_PROXY
                 value: .example.com,.svc,.cluster.local,localhost,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+            replicas: null
             resources:
               limits:
                 cpu: 1200m
@@ -1814,9 +1881,10 @@ manifests should match snapshot:
                 value: http://proxy.example.com:3128
               - name: NO_PROXY
                 value: .example.com,.svc,.cluster.local,localhost,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+            replicas: null
             resources:
               limits:
-                cpu: 3
+                cpu: 6
                 memory: 10Gi
               requests:
                 cpu: 2
@@ -1828,7 +1896,7 @@ manifests should match snapshot:
         - kind: tls
           managed: true
       configBundleSecret: apc-registry-config
-  16: |
+  18: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: Role
     metadata:
@@ -1836,7 +1904,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-postinstall
       namespace: quay
     rules:
@@ -1907,7 +1975,7 @@ manifests should match snapshot:
           - quayregistries
         verbs:
           - get
-  17: |
+  19: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: RoleBinding
     metadata:
@@ -1915,7 +1983,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-postinstall
       namespace: quay
     roleRef:
@@ -1926,7 +1994,7 @@ manifests should match snapshot:
       - kind: ServiceAccount
         name: apc-registry-postinstall
         namespace: quay
-  18: |
+  20: |
     apiVersion: v1
     kind: ServiceAccount
     metadata:
@@ -1934,10 +2002,10 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-postinstall
       namespace: quay
-  19: |
+  21: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -1945,7 +2013,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-config
       namespace: quay
     stringData:
@@ -1980,7 +2048,7 @@ manifests should match snapshot:
         TEAM_RESYNC_STALE_TIME: 60m
         TESTING: false
     type: Opaque
-  20: |
+  22: |
     apiVersion: vault.vault.upbound.io/v1alpha1
     kind: Policy
     metadata:
@@ -1988,7 +2056,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: quay-config
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: apc-registry
-        helm.sh/chart: quay-config-1.0.2
+        helm.sh/chart: quay-config-1.0.3
       name: apc-registry-quay
     spec:
       deletionPolicy: Delete

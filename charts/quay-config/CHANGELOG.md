@@ -5,6 +5,16 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-01
+
+### Changed
+
+- Raise default `quay` component CPU limit from 3 to 6 cores to reduce CPU throttling of `quay-app` pods.
+
+### Added
+
+- Optional chart-owned HorizontalPodAutoscalers for `quay-app` and `quay-mirror` replacing the operator-managed ones, enabled via `hpa.enabled` (default `false`). Replicas and CPU target are configurable per component via `hpa.quay` (default CPU target 60 %) and `hpa.mirror` (default CPU target 90 %).
+
 ## [1.0.2] - 2026-11-30
 
 ### Changed
