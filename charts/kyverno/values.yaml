@@ -136,6 +136,10 @@ kyverno:
       limits:
         memory: 1000Mi
         cpu: 1000m
+    # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects, with empty SCC values OpenShift-assigned UID/GID
+    securityContext:
+      runAsUser:
+      runAsGroup:
   config:
     enableDefaultRegistryMutation: false
   admissionController:
@@ -185,6 +189,15 @@ kyverno:
         requests:
           cpu: 50m
           memory: 128Mi
+      # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects -> let OpenShift assign them
+      securityContext:
+        runAsUser:
+        runAsGroup:
+    initContainer:
+      # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects -> let OpenShift assign them
+      securityContext:
+        runAsUser:
+        runAsGroup:
   cleanupController:
     replicas: 2
     serviceMonitor:
@@ -226,6 +239,10 @@ kyverno:
       requests:
         cpu: 10m
         memory: 64Mi
+    # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects -> let OpenShift assign them
+    securityContext:
+      runAsUser:
+      runAsGroup:
   reportsController:
     enabled: true
     replicas: 2
@@ -250,6 +267,10 @@ kyverno:
       limits:
         memory: 256Mi
         cpu: 800m
+    # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects -> let OpenShift assign them
+    securityContext:
+      runAsUser:
+      runAsGroup:
   webhooksCleanup:
     securityContext:
       runAsUser:
@@ -277,6 +298,12 @@ kyverno:
           - ALL
         seccompProfile:
           type: RuntimeDefault
+    annotations:
+      argocd.argoproj.io/sync-options: Replace=true
+
+  # policies.kyverno.io CRDs come from the kyverno-api subchart, which does not use crds.annotations;
+  # some of them exceed the 256 KiB last-applied-configuration annotation limit of client-side apply
+  kyverno-api:
     annotations:
       argocd.argoproj.io/sync-options: Replace=true
 

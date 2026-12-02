@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - alerts use the Kyverno 1.20 metrics: `KyvernoPolicyResultsError`/`KyvernoPolicyResultsFail` count the `kyverno_*_policy_results_total` metrics (plus DeletingPolicy errors), `KyvernoPolicyRuleSlowExecution` the `kyverno_*_policy_execution_duration_seconds` histograms (per policy, CEL policies have no rules)
 - `KyvernoBackgroundPolicyDeleted` replaced by `KyvernoLegacyPoliciesPresent` (`kyverno_policy_changes_total` no longer exists)
 - removed values of components and metrics no longer present in the upstream chart (`policyReportsCleanup`, `kyverno_policy_rule_info_total`)
+- `policies.kyverno.io` CRDs (subchart `kyverno-api`) get `argocd.argoproj.io/sync-options: Replace=true` like the other Kyverno CRDs, as `mutatingpolicies` exceeds the client-side apply annotation limit
+- `runAsUser`/`runAsGroup` unset on the admission, background, cleanup and reports controllers (upstream >= 3.9 pins 65534, rejected by the `restricted-v2` SCC)
 
 _([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
 
