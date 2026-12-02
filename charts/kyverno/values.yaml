@@ -306,6 +306,10 @@ kyverno:
   kyverno-api:
     annotations:
       argocd.argoproj.io/sync-options: Replace=true
+    # non-empty: the subchart renders an empty `labels: {}` otherwise, which the API server drops and Argo CD
+    # (no last-applied-configuration with Replace=true) keeps reporting as OutOfSync
+    labels:
+      app.kubernetes.io/part-of: kyverno
 
   test:
     securityContext:
