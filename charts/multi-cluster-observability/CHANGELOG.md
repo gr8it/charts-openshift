@@ -5,6 +5,7 @@
 ### Changed
 
 - **Breaking:** requires Kyverno >= 1.19, `generate-thanos-object-storage-secret` and `generate-thanos-tls-ca-secret` `Policies` migrated to CEL, names kept so existing Secrets are adopted
+- `thanos-object-storage` Secret carries `cluster.open-cluster-management.io/backup: ""` (set by the MCO operator for ACM hub backups), so the synchronized `GeneratingPolicy` does not strip it
 
 _([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
 

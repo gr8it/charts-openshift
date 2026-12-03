@@ -132,6 +132,36 @@ kyverno:
             - patch
             - update
             - watch
+          - apiGroups:
+            - ''
+            resources:
+            - serviceaccounts
+            verbs:
+            - patch
+          - apiGroups:
+            - argoproj.io
+            resources:
+            - appprojects
+            verbs:
+            - patch
+          - apiGroups:
+            - external-secrets.io
+            resources:
+            - secretstores
+            verbs:
+            - patch
+          - apiGroups:
+            - kubernetes.vault.upbound.io
+            resources:
+            - authbackendroles
+            verbs:
+            - patch
+          - apiGroups:
+            - ldap.vault.upbound.io
+            resources:
+            - authbackendgroups
+            verbs:
+            - patch
 
     resources:
       limits:
@@ -260,6 +290,14 @@ kyverno:
             - k8s.ovn.org
             resources:
             - egressips
+            verbs:
+            - get
+            - list
+            - watch
+          - apiGroups:
+            - ''
+            resources:
+            - secrets
             verbs:
             - get
             - list
