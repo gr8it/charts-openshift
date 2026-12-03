@@ -97,6 +97,7 @@ manifests should match snapshot:
         verbs:
           - get
           - list
+          - watch
   4: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: ClusterRole
@@ -121,6 +122,22 @@ manifests should match snapshot:
           - list
   5: |
     apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata:
+      labels:
+        rbac.kyverno.io/aggregate-to-reports-controller: "true"
+      name: kyverno:reports-controller:eso-vault
+    rules:
+      - apiGroups:
+          - auth.vault.upbound.io
+        resources:
+          - backends
+        verbs:
+          - get
+          - list
+          - watch
+  6: |
+    apiVersion: rbac.authorization.k8s.io/v1
     kind: ClusterRoleBinding
     metadata:
       labels:
@@ -137,7 +154,7 @@ manifests should match snapshot:
       - kind: ServiceAccount
         name: external-secrets-operator
         namespace: apc-external-secrets-operator
-  6: |
+  7: |
     apiVersion: external-secrets.io/v1beta1
     kind: ClusterSecretStore
     metadata:
@@ -163,7 +180,7 @@ manifests should match snapshot:
           path: apc-platform
           server: https://vault.example.com
           version: v2
-  7: |
+  8: |
     apiVersion: v1
     data:
       ca.crt: |
@@ -182,7 +199,7 @@ manifests should match snapshot:
         helm.sh/chart: external-secrets-config-2.0.0
       name: external-secrets-config-ca-certificates
       namespace: apc-external-secrets-operator
-  8: |
+  9: |
     apiVersion: policies.kyverno.io/v1
     kind: DeletingPolicy
     metadata:
@@ -219,7 +236,7 @@ manifests should match snapshot:
           name: namespace
         - expression: 'dyn(resource.List("v1", "namespaces", "", {"apc.namespace.type": "application"}).items).map(n, n.metadata.name)'
           name: appNamespaces
-  9: |
+  10: |
     apiVersion: policies.kyverno.io/v1
     kind: GeneratingPolicy
     metadata:
@@ -271,7 +288,7 @@ manifests should match snapshot:
               - UPDATE
             resources:
               - namespaces
-  10: |
+  11: |
     apiVersion: policies.kyverno.io/v1
     kind: GeneratingPolicy
     metadata:
@@ -311,7 +328,7 @@ manifests should match snapshot:
               - UPDATE
             resources:
               - namespaces
-  11: |
+  12: |
     apiVersion: policies.kyverno.io/v1
     kind: GeneratingPolicy
     metadata:
@@ -387,7 +404,7 @@ manifests should match snapshot:
               - UPDATE
             resources:
               - namespaces
-  12: |
+  13: |
     apiVersion: policies.kyverno.io/v1
     kind: GeneratingPolicy
     metadata:
@@ -448,7 +465,7 @@ manifests should match snapshot:
             resources:
               - backends
       useServerSideApply: true
-  13: |
+  14: |
     apiVersion: vault.vault.upbound.io/v1alpha1
     kind: Policy
     metadata:
