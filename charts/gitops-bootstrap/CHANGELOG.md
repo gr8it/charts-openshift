@@ -5,6 +5,12 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.17.0] - 2026-12-03
+
+### Changed
+
+- OpenShift GitOps operator allowlist adds v1.21.5 and v1.21.6, startingCSV v1.21.6.
+
 ## [2.16.0] - 2026-11-10
 
 ### Changed
