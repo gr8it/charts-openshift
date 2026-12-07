@@ -175,6 +175,10 @@ kyverno:
     enableDefaultRegistryMutation: false
   admissionController:
     replicas: 3
+    featuresOverride:
+      admissionReports:
+        # upstream chart default 1000 trips the circuit breaker on ordinary rollout bursts, 10000 is the Kyverno binary default
+        backPressureThreshold: 10000
     serviceMonitor:
       enabled: true
     rbac:
