@@ -89,6 +89,7 @@ kyverno:
               - list
               - create
               - update
+              - patch
               - delete
               - watch
           - apiGroups:
@@ -131,15 +132,53 @@ kyverno:
             - patch
             - update
             - watch
+          - apiGroups:
+            - ''
+            resources:
+            - serviceaccounts
+            verbs:
+            - patch
+          - apiGroups:
+            - argoproj.io
+            resources:
+            - appprojects
+            verbs:
+            - patch
+          - apiGroups:
+            - external-secrets.io
+            resources:
+            - secretstores
+            verbs:
+            - patch
+          - apiGroups:
+            - kubernetes.vault.upbound.io
+            resources:
+            - authbackendroles
+            verbs:
+            - patch
+          - apiGroups:
+            - ldap.vault.upbound.io
+            resources:
+            - authbackendgroups
+            verbs:
+            - patch
 
     resources:
       limits:
         memory: 1000Mi
         cpu: 1000m
+    # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects, with empty SCC values OpenShift-assigned UID/GID
+    securityContext:
+      runAsUser:
+      runAsGroup:
   config:
     enableDefaultRegistryMutation: false
   admissionController:
     replicas: 3
+    featuresOverride:
+      admissionReports:
+        # upstream chart default 1000 trips the circuit breaker on ordinary rollout bursts, 10000 is the Kyverno binary default
+        backPressureThreshold: 10000
     serviceMonitor:
       enabled: true
     rbac:
@@ -185,6 +224,15 @@ kyverno:
         requests:
           cpu: 50m
           memory: 128Mi
+      # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects -> let OpenShift assign them
+      securityContext:
+        runAsUser:
+        runAsGroup:
+    initContainer:
+      # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects -> let OpenShift assign them
+      securityContext:
+        runAsUser:
+        runAsGroup:
   cleanupController:
     replicas: 2
     serviceMonitor:
@@ -226,6 +274,10 @@ kyverno:
       requests:
         cpu: 10m
         memory: 64Mi
+    # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects -> let OpenShift assign them
+    securityContext:
+      runAsUser:
+      runAsGroup:
   reportsController:
     enabled: true
     replicas: 2
@@ -246,24 +298,23 @@ kyverno:
             - get
             - list
             - watch
+          - apiGroups:
+            - ''
+            resources:
+            - secrets
+            verbs:
+            - get
+            - list
+            - watch
     resources:
       limits:
         memory: 256Mi
         cpu: 800m
-  webhooksCleanup:
+    # upstream >= 3.9 pins UID/GID 65534, which restricted-v2 SCC rejects -> let OpenShift assign them
     securityContext:
       runAsUser:
       runAsGroup:
-      runAsNonRoot: true
-      privileged: false
-      allowPrivilegeEscalation: false
-      readOnlyRootFilesystem: true
-      capabilities:
-        drop:
-        - ALL
-      seccompProfile:
-        type: RuntimeDefault
-  policyReportsCleanup:
+  webhooksCleanup:
     securityContext:
       runAsUser:
       runAsGroup:
@@ -293,7 +344,20 @@ kyverno:
     annotations:
       argocd.argoproj.io/sync-options: Replace=true
 
+  # policies.kyverno.io CRDs come from the kyverno-api subchart, which does not use crds.annotations;
+  # some of them exceed the 256 KiB last-applied-configuration annotation limit of client-side apply
+  kyverno-api:
+    annotations:
+      argocd.argoproj.io/sync-options: Replace=true
+    # non-empty: the subchart renders an empty `labels: {}` otherwise, which the API server drops and Argo CD
+    # (no last-applied-configuration with Replace=true) keeps reporting as OutOfSync
+    labels:
+      app.kubernetes.io/part-of: kyverno
+
   test:
+    image:
+      # upstream defaults to the floating `latest` tag; keep in sync with the Kyverno release
+      tag: v1.19.2
     securityContext:
       runAsUser:
       runAsGroup:
@@ -309,9 +373,7 @@ kyverno:
 
   metricsConfig:
     metricsExposure:
-      # Counter disabled
-      kyverno_policy_rule_info_total:
-        enabled: true
       # Histogram disabled
       kyverno_admission_review_duration_seconds:
         enabled: true
+
