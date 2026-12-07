@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
 
+## [1.4.1] - 2026-11-23
+
+_([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
+
+### Changed
+
+- `orphanDownstreamOnPolicyDelete: true` on synchronized generate rules of `<namespace>-kuser-sync`, so the generated resources are kept when the ClusterPolicy is replaced by its Kyverno CEL policy
+
 ## [1.4.0] - 2026-07-14
 
 ### Added
