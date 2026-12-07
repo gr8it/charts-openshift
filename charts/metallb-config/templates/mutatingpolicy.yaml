@@ -16,9 +16,10 @@ spec:
       expression: size(object.?spec.?interfaces.orValue([])) == 0
   mutations:
     # JSONPatch, not ApplyConfiguration: spec.interfaces is an atomic list, which ApplyConfiguration may not mutate
+    # JSON Patch cannot add below a missing parent, so add the whole spec when an L2Advertisement has none
     - patchType: JSONPatch
       jsonPatch:
         expression: >-
-          [
-            JSONPatch{op: "add", path: "/spec/interfaces", value: [{{ .Values.metallbInterface | quote }}]}
-          ]
+          has(object.spec)
+          ? [JSONPatch{op: "add", path: "/spec/interfaces", value: [{{ .Values.metallbInterface | quote }}]}]
+          : [JSONPatch{op: "add", path: "/spec", value: {"interfaces": [{{ .Values.metallbInterface | quote }}]}}]
