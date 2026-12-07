@@ -30,6 +30,7 @@ spec:
         kind: ClusterRole
         name: {{ default "apc-tempo-stack" .Values.tempoStack.name }}-writer-{{`{{request.object.metadata.name}}`}}
         synchronize: true
+        orphanDownstreamOnPolicyDelete: true
         data:
           metadata:
             labels:
@@ -61,6 +62,7 @@ spec:
         kind: ClusterRole
         name: {{ default "apc-tempo-stack" .Values.tempoStack.name }}-reader-{{`{{request.object.metadata.name}}`}}
         synchronize: true
+        orphanDownstreamOnPolicyDelete: true
         data:
           metadata:
             labels:
@@ -89,6 +91,7 @@ spec:
         kind: ClusterRoleBinding
         name: {{ default "apc-tempo-stack" .Values.tempoStack.name }}-reader-{{`{{request.object.metadata.name}}`}}
         synchronize: true
+        orphanDownstreamOnPolicyDelete: true
         data:
           roleRef:
             apiGroup: rbac.authorization.k8s.io

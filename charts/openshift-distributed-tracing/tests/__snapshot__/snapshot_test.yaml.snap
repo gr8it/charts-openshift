@@ -13,7 +13,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: openshift-distributed-tracing
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: openshift-distributed-tracing
-        helm.sh/chart: openshift-distributed-tracing-1.1.0
+        helm.sh/chart: openshift-distributed-tracing-1.1.1
       name: apc-tempo-stack-generate-tenant-clusterrole
     spec:
       background: true
@@ -37,6 +37,7 @@ manifests should match snapshot:
             generateExisting: true
             kind: ClusterRole
             name: apc-tempo-stack-writer-{{request.object.metadata.name}}
+            orphanDownstreamOnPolicyDelete: true
             synchronize: true
           match:
             any:
@@ -65,6 +66,7 @@ manifests should match snapshot:
             generateExisting: true
             kind: ClusterRole
             name: apc-tempo-stack-reader-{{request.object.metadata.name}}
+            orphanDownstreamOnPolicyDelete: true
             synchronize: true
           match:
             any:
@@ -94,6 +96,7 @@ manifests should match snapshot:
             generateExisting: true
             kind: ClusterRoleBinding
             name: apc-tempo-stack-reader-{{request.object.metadata.name}}
+            orphanDownstreamOnPolicyDelete: true
             synchronize: true
           match:
             any:
@@ -119,7 +122,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: openshift-distributed-tracing
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: openshift-distributed-tracing
-        helm.sh/chart: openshift-distributed-tracing-1.1.0
+        helm.sh/chart: openshift-distributed-tracing-1.1.1
       name: apc-tempo-stack-tempo-cleanup-tenants
     spec:
       mutateExistingOnPolicyUpdate: false
@@ -165,7 +168,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: openshift-distributed-tracing
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: openshift-distributed-tracing
-        helm.sh/chart: openshift-distributed-tracing-1.1.0
+        helm.sh/chart: openshift-distributed-tracing-1.1.1
       name: apc-tempo-stack-tempo-sync-tenants
     spec:
       background: true
@@ -215,7 +218,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: openshift-distributed-tracing
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: openshift-distributed-tracing
-        helm.sh/chart: openshift-distributed-tracing-1.1.0
+        helm.sh/chart: openshift-distributed-tracing-1.1.1
         rbac.kyverno.io/aggregate-to-admission-controller: "true"
       name: kyverno:admission-controller:openshift-distributed-tracing
     rules:
@@ -233,7 +236,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: openshift-distributed-tracing
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: openshift-distributed-tracing
-        helm.sh/chart: openshift-distributed-tracing-1.1.0
+        helm.sh/chart: openshift-distributed-tracing-1.1.1
         rbac.kyverno.io/aggregate-to-background-controller: "true"
       name: kyverno:background-controller:openshift-distributed-tracing
     rules:
@@ -312,7 +315,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: openshift-distributed-tracing
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: openshift-distributed-tracing
-        helm.sh/chart: openshift-distributed-tracing-1.1.0
+        helm.sh/chart: openshift-distributed-tracing-1.1.1
       name: tempostack-traces-read
     rules:
       - apiGroups:
@@ -332,7 +335,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: openshift-distributed-tracing
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: openshift-distributed-tracing
-        helm.sh/chart: openshift-distributed-tracing-1.1.0
+        helm.sh/chart: openshift-distributed-tracing-1.1.1
       name: allow-from-cluster-observability-operator
       namespace: NAMESPACE
     spec:
@@ -352,7 +355,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: openshift-distributed-tracing
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: openshift-distributed-tracing
-        helm.sh/chart: openshift-distributed-tracing-1.1.0
+        helm.sh/chart: openshift-distributed-tracing-1.1.1
       name: apc-tempo-stack
       namespace: NAMESPACE
     spec:
@@ -366,7 +369,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: openshift-distributed-tracing
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: openshift-distributed-tracing
-        helm.sh/chart: openshift-distributed-tracing-1.1.0
+        helm.sh/chart: openshift-distributed-tracing-1.1.1
       name: apc-tempo-stack
       namespace: NAMESPACE
     spec:
