@@ -2987,7 +2987,7 @@ manifests should match snapshot:
             - --namespace=apc-kyverno
             - --port=8000
             - --path=metrics
-          image: ghcr.io/kyverno/readiness-checker:latest
+          image: ghcr.io/kyverno/readiness-checker:v1.19.2
           imagePullPolicy: IfNotPresent
           name: test
           resources:
@@ -3035,7 +3035,7 @@ manifests should match snapshot:
             - --port=443
             - --path=health/liveness
             - --https
-          image: ghcr.io/kyverno/readiness-checker:latest
+          image: ghcr.io/kyverno/readiness-checker:v1.19.2
           imagePullPolicy: IfNotPresent
           name: test
           resources:
@@ -3082,7 +3082,7 @@ manifests should match snapshot:
             - --namespace=apc-kyverno
             - --port=8000
             - --path=metrics
-          image: ghcr.io/kyverno/readiness-checker:latest
+          image: ghcr.io/kyverno/readiness-checker:v1.19.2
           imagePullPolicy: IfNotPresent
           name: test
           resources:
@@ -3130,7 +3130,7 @@ manifests should match snapshot:
             - --port=443
             - --path=health/readiness
             - --https
-          image: ghcr.io/kyverno/readiness-checker:latest
+          image: ghcr.io/kyverno/readiness-checker:v1.19.2
           imagePullPolicy: IfNotPresent
           name: test
           resources:
@@ -3177,7 +3177,7 @@ manifests should match snapshot:
             - --namespace=apc-kyverno
             - --port=8000
             - --path=metrics
-          image: ghcr.io/kyverno/readiness-checker:latest
+          image: ghcr.io/kyverno/readiness-checker:v1.19.2
           imagePullPolicy: IfNotPresent
           name: test
           resources:
@@ -6701,7 +6701,7 @@ manifests should match snapshot:
               annotations:
                 description: Kyverno policy {{ $labels.policy_name }} run with errors, please investigate kyverno logs for root cause.
                 summary: Kyverno policy:{{ $labels.policy_name }} run with errors.
-              expr: (sum by (policy_name) (increase({__name__=~"kyverno_(validating|mutating|generating|image_validating)_policy_results_total",result="error"}[2h])) or sum by (policy_name) (increase(kyverno_deleting_controller_errors_total[2h]))) > 0
+              expr: (sum by (policy_name) (increase({__name__=~"kyverno_(validating|mutating|generating|image_validating)_policy_results_total",result="error"}[2h])) or sum by (policy_name) (increase(kyverno_deleting_controller_errors_total[2h])) or sum by (policy_name) (increase(kyverno_policy_results_total{rule_result="error"}[2h]))) > 0
               for: 10m
               labels:
                 severity: warning
@@ -6711,7 +6711,7 @@ manifests should match snapshot:
               annotations:
                 description: Kyverno policy {{ $labels.policy_name }} failed, please investigate kyverno logs for root cause.
                 summary: Kyverno policy {{ $labels.policy_name }} failed.
-              expr: sum by (policy_name) (increase({__name__=~"kyverno_(validating|mutating|generating|image_validating)_policy_results_total",result="fail"}[2h])) > 0
+              expr: (sum by (policy_name) (increase({__name__=~"kyverno_(validating|mutating|generating|image_validating)_policy_results_total",result="fail"}[2h])) or sum by (policy_name) (increase(kyverno_policy_results_total{rule_result="fail"}[2h]))) > 0
               for: 10m
               labels:
                 severity: warning
@@ -6791,7 +6791,7 @@ manifests should match snapshot:
               annotations:
                 description: The p95 execution time of policy {{ $labels.policy_name }} has exceeded 5s over the last 15 minutes. Slow policies drag down background-scan throughput and can contribute to a growing UpdateRequest backlog.
                 summary: Kyverno policy {{ $labels.policy_name }} is executing slowly.
-              expr: histogram_quantile(0.95, sum by (le, policy_name) (rate({__name__=~"kyverno_(validating|mutating|generating|image_validating)_policy_execution_duration_seconds_bucket"}[15m]))) > 5
+              expr: (histogram_quantile(0.95, sum by (le, policy_name) (rate({__name__=~"kyverno_(validating|mutating|generating|image_validating)_policy_execution_duration_seconds_bucket"}[15m]))) or histogram_quantile(0.95, sum by (le, policy_name, rule_name) (rate(kyverno_policy_execution_duration_seconds_bucket[15m])))) > 5
               for: 15m
               labels:
                 severity: warning
