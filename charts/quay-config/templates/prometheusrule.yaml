@@ -1,0 +1,25 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "quay-config.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "quay-config.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: quay-config.rules
+      rules:
+        # the database PVC (dbVolumeSize) is oversized, so the generic KubePersistentVolumeFillingUp alerts fire far too late
+        - alert: QuayDatabasePVCUsageHigh
+          annotations:
+            summary: Quay database PVC uses more than {{ .Values.dbVolumeUsageAlertGi }} GiB
+            description: PVC {{"{{"}} $labels.persistentvolumeclaim {{"}}"}} in namespace {{"{{"}} $labels.namespace {{"}}"}} uses {{"{{"}} $value | humanize1024 {{"}}"}}B, probably due to growing action logs.
+            runbook_url: https://github.com/gr8it/privatecloud/blob/develop/docs/other/ops-quay.md
+          expr: |
+            kubelet_volume_stats_used_bytes{namespace="{{ .Release.Namespace }}", persistentvolumeclaim=~"{{ include "quay-config.name" . }}-quay-postgres-.*"} > {{ .Values.dbVolumeUsageAlertGi }} * 1024^3
+          for: 15m
+          labels:
+            severity: warning
+            vendor: aspecta
+            team: platform
