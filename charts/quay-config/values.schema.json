@@ -2,7 +2,14 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "title": "Values",
-  "required": ["dbVolumeSize", "vault", "ocImage", "resourcesOverride", "hpa"],
+  "required": [
+    "dbVolumeSize",
+    "dbVolumeUsageAlertGi",
+    "vault",
+    "ocImage",
+    "resourcesOverride",
+    "hpa"
+  ],
   "additionalProperties": false,
   "$definitions": {
     "resourceConfig": {
@@ -117,6 +124,11 @@
       "description": "Overrides chart name - used for templating resource names",
       "pattern": "^[a-z0-9\\-]+$",
       "minLength": 3
+    },
+    "dbVolumeUsageAlertGi": {
+      "type": "integer",
+      "description": "Database PVC usage in GiB above which the QuayDatabasePVCUsageHigh alert fires",
+      "minimum": 1
     },
     "dbVolumeSize": {
       "type": "string",

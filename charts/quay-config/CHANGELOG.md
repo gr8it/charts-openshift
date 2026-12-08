@@ -5,6 +5,12 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-08
+
+### Added
+
+- `PrometheusRule` with alert `QuayDatabasePVCUsageHigh` raised when the Quay database PVC uses more than `dbVolumeUsageAlertGi` GiB (default `30`), pointing to the [ops-quay runbook](https://github.com/gr8it/privatecloud/blob/develop/docs/other/ops-quay.md).
+
 ## [1.0.3] - 2026-12-01
 
 ### Changed
