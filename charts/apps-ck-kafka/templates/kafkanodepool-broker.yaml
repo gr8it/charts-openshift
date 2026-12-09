@@ -29,4 +29,8 @@ spec:
     limits:
       cpu: {{ .brokers.resources.limits.cpu | default "2000m" }}
       memory: {{ .brokers.resources.limits.memory | default "4Gi" }}
+  template:
+    pod:
+      topologySpreadConstraints:
+        {{- include "apps-ck-kafka.topologySpreadConstraints" (list $ "brokers") | nindent 8 }}
 {{- end }}

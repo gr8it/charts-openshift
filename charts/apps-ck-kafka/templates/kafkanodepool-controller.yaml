@@ -29,4 +29,8 @@ spec:
     limits:
       cpu: {{ .controllers.resources.limits.cpu }}
       memory: {{ .controllers.resources.limits.memory }}
+  template:
+    pod:
+      topologySpreadConstraints:
+        {{- include "apps-ck-kafka.topologySpreadConstraints" (list $ "controllers") | nindent 8 }}
 {{- end }}
