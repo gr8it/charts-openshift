@@ -16,7 +16,7 @@ apc.namespace.type: application
 
 - Red Hat OpenShift cluster (or Kubernetes >= 1.16)
 - [Tempo Operator](https://docs.openshift.com/container-platform/latest/observability/distr_tracing/distr_tracing_tempo/distr-tracing-tempo-installing.html) installed
-- [Kyverno](https://kyverno.io/) installed (>= 1.20.0)
+- [Kyverno](https://kyverno.io/) installed (>= 1.19)
 - An object storage class for Tempo backend (default: `ocs-storagecluster-ceph-rgw` via `ObjectBucketClaim`)
 - The chart dependency `apc-global-overrides` (declared in `Chart.yaml`)
 
