@@ -11,7 +11,21 @@ storageCluster:
   localVolumeSetCount: 0
   deviceMinSize: 6000Gi
   resourceProfile: balanced
-  resources: {}
+  resources:
+    kube-rbac-proxy-main:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+    kube-rbac-proxy-self:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
   cephCluster: {}
 
 machineConfig:
