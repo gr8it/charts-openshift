@@ -5,6 +5,12 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-09
+
+### Added
+
+- `veleroVolumeSnapshotClasses`: Kyverno `MutatingPolicy` labels the listed VolumeSnapshotClasses with `velero.io/csi-volumesnapshot-class=true` (existing and newly created ones)
+
 ## [1.0.4] - 2026-11-05
 
 - OADP v1.5.8
