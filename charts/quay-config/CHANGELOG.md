@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
 
+## [1.0.4] - 2026-12-08
+
+### Added
+
+- `PrometheusRule` with alert `QuayDatabasePVCUsageHigh` raised when the Quay database PVC uses more than `dbVolumeUsageAlertGi` GiB (default `30`), pointing to the [ops-quay runbook](https://github.com/gr8it/privatecloud/blob/develop/docs/other/ops-quay.md).
+
 ## [1.0.3] - 2026-12-01
 
 ### Changed

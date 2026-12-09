@@ -1777,6 +1777,33 @@ manifests should match snapshot:
       policyTypes:
         - Egress
   15: |
+    apiVersion: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    metadata:
+      labels:
+        app.kubernetes.io/instance: quay-config
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: apc-registry
+        helm.sh/chart: quay-config-2.0.0
+      name: apc-registry
+      namespace: quay
+    spec:
+      groups:
+        - name: quay-config.rules
+          rules:
+            - alert: QuayDatabasePVCUsageHigh
+              annotations:
+                description: PVC {{ $labels.persistentvolumeclaim }} in namespace {{ $labels.namespace }} uses {{ $value | humanize1024 }}B, probably due to growing action logs.
+                runbook_url: https://github.com/gr8it/privatecloud/blob/develop/docs/other/ops-quay.md
+                summary: Quay database PVC uses more than 30 GiB
+              expr: |
+                kubelet_volume_stats_used_bytes{namespace="quay", persistentvolumeclaim=~"apc-registry-quay-postgres-.*"} > 30 * 1024^3
+              for: 15m
+              labels:
+                severity: warning
+                team: platform
+                vendor: aspecta
+  16: |
     apiVersion: external-secrets.io/v1alpha1
     kind: PushSecret
     metadata:
@@ -1804,7 +1831,7 @@ manifests should match snapshot:
         secret:
           name: apc-registry-quayadmin
       updatePolicy: Replace
-  16: |
+  17: |
     apiVersion: external-secrets.io/v1alpha1
     kind: PushSecret
     metadata:
@@ -1832,7 +1859,7 @@ manifests should match snapshot:
         secret:
           name: apc-registry-robot-accounts
       updatePolicy: Replace
-  17: |
+  18: |
     apiVersion: quay.redhat.com/v1
     kind: QuayRegistry
     metadata:
@@ -1902,7 +1929,7 @@ manifests should match snapshot:
         - kind: tls
           managed: true
       configBundleSecret: apc-registry-config
-  18: |
+  19: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: Role
     metadata:
@@ -1981,7 +2008,7 @@ manifests should match snapshot:
           - quayregistries
         verbs:
           - get
-  19: |
+  20: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: RoleBinding
     metadata:
@@ -2000,7 +2027,7 @@ manifests should match snapshot:
       - kind: ServiceAccount
         name: apc-registry-postinstall
         namespace: quay
-  20: |
+  21: |
     apiVersion: v1
     kind: ServiceAccount
     metadata:
@@ -2011,7 +2038,7 @@ manifests should match snapshot:
         helm.sh/chart: quay-config-2.0.0
       name: apc-registry-postinstall
       namespace: quay
-  21: |
+  22: |
     apiVersion: v1
     kind: Secret
     metadata:
@@ -2054,7 +2081,7 @@ manifests should match snapshot:
         TEAM_RESYNC_STALE_TIME: 60m
         TESTING: false
     type: Opaque
-  22: |
+  23: |
     apiVersion: vault.vault.upbound.io/v1alpha1
     kind: Policy
     metadata:
