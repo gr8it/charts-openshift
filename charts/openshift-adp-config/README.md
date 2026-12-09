@@ -7,8 +7,9 @@ Helm chart that prepares OpenShift Application Data Protection (OADP) for applic
 - optional `ObjectBucketClaim` resources for Ceph RGW backed storage
 - a Kyverno policy that mirrors cloud credentials from `apc-backup` into `openshift-adp`
 - optional ServiceMonitor resources for Velero metrics
+- an optional Kyverno `MutatingPolicy` labelling VolumeSnapshotClasses for Velero CSI snapshots (`velero.io/csi-volumesnapshot-class=true`)
 
-Chart version 1.0.4 identifies OADP v1.5.8. The DPA uses nodeAgent with the kopia uploader.
+Chart version 1.1.0 identifies OADP v1.5.8. The DPA uses nodeAgent with the kopia uploader.
 
 ## Requirements
 
@@ -21,64 +22,65 @@ Chart version 1.0.4 identifies OADP v1.5.8. The DPA uses nodeAgent with the kopi
 
 ### Namespaces & Credentials
 
-| Value | Description | Default |
-| --- | --- | --- |
-| `sourceNamespace` | Namespace containing the original cloud credentials | `apc-backup` |
-| `targetNamespace` | Namespace where OADP resources and transformed secrets are created | `openshift-adp` |
-| `credentials.backup.sourceName` | Explicit source secret name (backup); auto-generated when `~` | `~` |
-| `credentials.backup.targetName` | Target secret name override (backup) | `~` |
-| `credentials.restore.sourceName` | Explicit source secret name (restore); auto-generated when `~` | `~` |
-| `credentials.restore.targetName` | Target secret name override (restore) | `~` |
+| Value                            | Description                                                        | Default         |
+| -------------------------------- | ------------------------------------------------------------------ | --------------- |
+| `sourceNamespace`                | Namespace containing the original cloud credentials                | `apc-backup`    |
+| `targetNamespace`                | Namespace where OADP resources and transformed secrets are created | `openshift-adp` |
+| `credentials.backup.sourceName`  | Explicit source secret name (backup); auto-generated when `~`      | `~`             |
+| `credentials.backup.targetName`  | Target secret name override (backup)                               | `~`             |
+| `credentials.restore.sourceName` | Explicit source secret name (restore); auto-generated when `~`     | `~`             |
+| `credentials.restore.targetName` | Target secret name override (restore)                              | `~`             |
 
 ### DataProtectionApplication
 
-| Value | Description | Default |
-| --- | --- | --- |
-| `dpa.name` | Name of the rendered DPA | `apc-dpa` |
-| `dpa.backupLocations` | Array with backup location overrides | see `values.yaml` |
-| `dpa.s3.region` | S3 region | `us-east-1` |
-| `dpa.s3.url` | S3 endpoint URL | `https://rook-ceph-rgw-ocs-storagecluster-cephobjectstore.openshift-storage.svc:443` |
-| `dpa.s3.forcePathStyle` | Enable path-style addressing (accepts boolean or string; rendered as string) | `true` |
-| `dpa.s3.insecureSkipTLSVerify` | Skip TLS verification for S3 endpoint (accepts boolean or string; rendered as string) | `false` |
-| `dpa.s3.caCert` | Base64 or PEM CA bundle (leave blank to use the cluster service CA) | `~` |
-| `dpa.velero.defaultPlugins` | Velero plugins | `[openshift, aws, kubevirt, csi]` |
-| `dpa.velero.defaultSnapshotMoveData` | Enable snapshot move data | `true` |
-| `dpa.velero.defaultVolumesToFSBackup` | Enable filesystem backups by default | `false` |
-| `dpa.velero.resourceTimeout` | Velero reconcile timeout | `60m` |
-| `dpa.nodeAgent.enabled` | Enable NodeAgent | `true` |
-| `dpa.nodeAgent.uploaderType` | Uploader implementation | `kopia` |
-| `dpa.nodeAgent.resourceAllocations.requests` | CPU / memory requests | `500m` / `4Gi` |
-| `dpa.nodeAgent.resourceAllocations.limits` | CPU / memory limits | `"2"` / `32Gi` |
+| Value                                        | Description                                                                           | Default                                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `dpa.name`                                   | Name of the rendered DPA                                                              | `apc-dpa`                                                                            |
+| `dpa.backupLocations`                        | Array with backup location overrides                                                  | see `values.yaml`                                                                    |
+| `dpa.s3.region`                              | S3 region                                                                             | `us-east-1`                                                                          |
+| `dpa.s3.url`                                 | S3 endpoint URL                                                                       | `https://rook-ceph-rgw-ocs-storagecluster-cephobjectstore.openshift-storage.svc:443` |
+| `dpa.s3.forcePathStyle`                      | Enable path-style addressing (accepts boolean or string; rendered as string)          | `true`                                                                               |
+| `dpa.s3.insecureSkipTLSVerify`               | Skip TLS verification for S3 endpoint (accepts boolean or string; rendered as string) | `false`                                                                              |
+| `dpa.s3.caCert`                              | Base64 or PEM CA bundle (leave blank to use the cluster service CA)                   | `~`                                                                                  |
+| `dpa.velero.defaultPlugins`                  | Velero plugins                                                                        | `[openshift, aws, kubevirt, csi]`                                                    |
+| `dpa.velero.defaultSnapshotMoveData`         | Enable snapshot move data                                                             | `true`                                                                               |
+| `dpa.velero.defaultVolumesToFSBackup`        | Enable filesystem backups by default                                                  | `false`                                                                              |
+| `dpa.velero.resourceTimeout`                 | Velero reconcile timeout                                                              | `60m`                                                                                |
+| `dpa.nodeAgent.enabled`                      | Enable NodeAgent                                                                      | `true`                                                                               |
+| `dpa.nodeAgent.uploaderType`                 | Uploader implementation                                                               | `kopia`                                                                              |
+| `dpa.nodeAgent.resourceAllocations.requests` | CPU / memory requests                                                                 | `500m` / `4Gi`                                                                       |
+| `dpa.nodeAgent.resourceAllocations.limits`   | CPU / memory limits                                                                   | `"2"` / `32Gi`                                                                       |
 
 > The S3 booleans are coerced to strings in the rendered manifest to match Velero's configuration map; you may supply either `true`/`false` or the quoted string equivalents in your values.
 
 ### Kyverno
 
-| Value | Description | Default |
-| --- | --- | --- |
-| `kyverno.enabled` | Render Kyverno secret-transform policy and related objects | `true` |
-| `kyverno.generateExisting` | Create generated resources immediately if the source already exists | `true` |
-| `kyverno.synchronize` | Continuously reconcile generated resources to match the source | `true` |
-| `kyverno.orphanDownstreamOnPolicyDelete` | Leave generated resources in place if the policy is removed | `true` |
-| `kyverno.dpaPolicy.enabled` | Generate the DPA through Kyverno using the namespace-local service CA | `true` |
-| `kyverno.dpaPolicy.serviceAccountNamespace` | Namespace containing Kyverno service accounts | `apc-kyverno` |
-| `kyverno.dpaPolicy.serviceAccounts` | Service accounts granted access to manage the DPA | `[kyverno-background-controller, kyverno-admission-controller]` |
-| `kyverno.dpaPolicy.rbac.create` | Toggle creation of the helper Role/RoleBinding | `true` |
+| Value                                       | Description                                                                                                                                                                                                                                                 | Default                                                         |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `kyverno.enabled`                           | Render Kyverno secret-transform policy and related objects                                                                                                                                                                                                  | `true`                                                          |
+| `kyverno.generateExisting`                  | Create generated resources immediately if the source already exists                                                                                                                                                                                         | `true`                                                          |
+| `kyverno.synchronize`                       | Continuously reconcile generated resources to match the source                                                                                                                                                                                              | `true`                                                          |
+| `kyverno.orphanDownstreamOnPolicyDelete`    | Leave generated resources in place if the policy is removed                                                                                                                                                                                                 | `true`                                                          |
+| `kyverno.dpaPolicy.enabled`                 | Generate the DPA through Kyverno using the namespace-local service CA                                                                                                                                                                                       | `true`                                                          |
+| `kyverno.dpaPolicy.serviceAccountNamespace` | Namespace containing Kyverno service accounts                                                                                                                                                                                                               | `apc-kyverno`                                                   |
+| `kyverno.dpaPolicy.serviceAccounts`         | Service accounts granted access to manage the DPA                                                                                                                                                                                                           | `[kyverno-background-controller, kyverno-admission-controller]` |
+| `kyverno.dpaPolicy.rbac.create`             | Toggle creation of the helper Role/RoleBinding                                                                                                                                                                                                              | `true`                                                          |
+| `veleroVolumeSnapshotClasses`               | Existing VolumeSnapshotClasses (one per CSI driver) labelled `velero.io/csi-volumesnapshot-class=true` by a Kyverno `MutatingPolicy` (Kyverno >= 1.19); the Kyverno background controller gets `update` on just these classes via an aggregated ClusterRole | `[]`                                                            |
 
 > [!NOTE]
 > The Kyverno DPA policy consumes this configuration. If Kyverno is disabled you must manage the DPA manifest outside of this chart. The policy is namespace-scoped, so it automatically watches the `openshift-service-ca.crt` ConfigMap in the target namespace without additional selectors.
 
 ### ObjectBucketClaims
 
-| Value | Description | Default |
-| --- | --- | --- |
-| `objectBucketClaims.enabled` | Render ObjectBucketClaims | `true` |
-| `objectBucketClaims.backup.name` | ObjectBucketClaim resource name used by the DPA (`<cluster>` from `apc-global-overrides.clusterName`) | `~` (renders to `oadp-<cluster>-app-backup`) |
-| `objectBucketClaims.backup.storageClassName` | StorageClass for backup OBC | `~` (renders to `ocs-storagecluster-ceph-rgw`) |
-| `objectBucketClaims.backup.generateBucketName` | Generated bucket prefix for Ceph RGW; defaults to the resolved OBC name when `~` | `~` |
-| `objectBucketClaims.restore.name` | ObjectBucketClaim resource name used by the DPA (`<cluster>` from `apc-global-overrides.clusterName`) | `~` (renders to `oadp-<cluster>-app-restore`) |
-| `objectBucketClaims.restore.storageClassName` | StorageClass for restore OBC | `~` (renders to `ocs-storagecluster-ceph-rgw`) |
-| `objectBucketClaims.restore.generateBucketName` | Generated bucket prefix for Ceph RGW; defaults to the resolved OBC name when `~` | `~` |
+| Value                                           | Description                                                                                           | Default                                        |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `objectBucketClaims.enabled`                    | Render ObjectBucketClaims                                                                             | `true`                                         |
+| `objectBucketClaims.backup.name`                | ObjectBucketClaim resource name used by the DPA (`<cluster>` from `apc-global-overrides.clusterName`) | `~` (renders to `oadp-<cluster>-app-backup`)   |
+| `objectBucketClaims.backup.storageClassName`    | StorageClass for backup OBC                                                                           | `~` (renders to `ocs-storagecluster-ceph-rgw`) |
+| `objectBucketClaims.backup.generateBucketName`  | Generated bucket prefix for Ceph RGW; defaults to the resolved OBC name when `~`                      | `~`                                            |
+| `objectBucketClaims.restore.name`               | ObjectBucketClaim resource name used by the DPA (`<cluster>` from `apc-global-overrides.clusterName`) | `~` (renders to `oadp-<cluster>-app-restore`)  |
+| `objectBucketClaims.restore.storageClassName`   | StorageClass for restore OBC                                                                          | `~` (renders to `ocs-storagecluster-ceph-rgw`) |
+| `objectBucketClaims.restore.generateBucketName` | Generated bucket prefix for Ceph RGW; defaults to the resolved OBC name when `~`                      | `~`                                            |
 
 The chart always renders two ObjectBucketClaims (backup + restore). When `dpa.backupLocations`
 is empty, the templates inject default names/buckets derived from the cluster name. Supplying a
@@ -88,13 +90,13 @@ Put the backup override first (`dpa.backupLocations[0]`) and the restore overrid
 
 ### Monitoring
 
-| Value | Description | Default |
-| --- | --- | --- |
-| `serviceMonitor.enabled` | Create ServiceMonitor for Velero | `true` |
-| `serviceMonitor.namespace` | Namespace for ServiceMonitor | `openshift-adp` |
-| `prometheusRule.enabled` | Create PrometheusRule alerts | `true` |
-| `prometheusRule.namespace` | Namespace for PrometheusRule | `openshift-adp` |
-| `prometheusRule.name` | PrometheusRule resource name | `oadp-monitoring-rules` |
+| Value                      | Description                      | Default                 |
+| -------------------------- | -------------------------------- | ----------------------- |
+| `serviceMonitor.enabled`   | Create ServiceMonitor for Velero | `true`                  |
+| `serviceMonitor.namespace` | Namespace for ServiceMonitor     | `openshift-adp`         |
+| `prometheusRule.enabled`   | Create PrometheusRule alerts     | `true`                  |
+| `prometheusRule.namespace` | Namespace for PrometheusRule     | `openshift-adp`         |
+| `prometheusRule.name`      | PrometheusRule resource name     | `oadp-monitoring-rules` |
 
 ## Secret Flow
 

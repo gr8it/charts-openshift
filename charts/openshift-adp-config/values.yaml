@@ -22,6 +22,12 @@ kyverno:
     rbac:
       create: true
 
+# Names of existing VolumeSnapshotClasses Velero should use for CSI snapshots (one per CSI driver), e.g.
+#   - lvms-vg1
+#   - ocs-storagecluster-rbdplugin-snapclass
+# A Kyverno MutatingPolicy adds the label velero.io/csi-volumesnapshot-class=true to them (requires kyverno.enabled).
+veleroVolumeSnapshotClasses: []
+
 # Credential transformation - copy secret from sourceNamespace to targetNamespace
 credentials:
   # Defaults resolve to oadp-<cluster>-app-backup / oadp-<cluster>-app-backup-cloud-credentials
@@ -37,16 +43,16 @@ credentials:
 dpa:
   name: apc-dpa
   backupLocations: []
-#     # Default backup location used by all OADP application backups (always as default location)
-#     - name: ~
-#       bucket: ~
-#       prefix: ~
-#       default: true
-#     # Helper restore location
-#     - name: ~
-#       bucket: ~
-#       prefix: ~
-#       default: false
+  #     # Default backup location used by all OADP application backups (always as default location)
+  #     - name: ~
+  #       bucket: ~
+  #       prefix: ~
+  #       default: true
+  #     # Helper restore location
+  #     - name: ~
+  #       bucket: ~
+  #       prefix: ~
+  #       default: false
 
   # S3 configuration
   s3:
@@ -56,8 +62,8 @@ dpa:
     insecureSkipTLSVerify: false
     # Optional PEM/base64 CA bundle; overrides the service-ca ConfigMap when set.
     caCert: ~
-  
-  # Velero configuration  
+
+  # Velero configuration
   velero:
     defaultPlugins:
       - openshift
@@ -67,7 +73,7 @@ dpa:
     defaultSnapshotMoveData: true
     defaultVolumesToFSBackup: false
     resourceTimeout: 60m
-  
+
   # NodeAgent (formerly restic) configuration
   nodeAgent:
     enabled: true

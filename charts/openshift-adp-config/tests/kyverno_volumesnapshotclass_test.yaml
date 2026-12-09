@@ -1,0 +1,66 @@
+suite: velero VolumeSnapshotClass label policy
+templates:
+  - templates/kyverno-volumesnapshotclass-policy.yaml
+  - templates/kyverno-volumesnapshotclass-clusterrole.yaml
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders nothing when kyverno is disabled
+    set:
+      kyverno.enabled: false
+      veleroVolumeSnapshotClasses:
+        - lvms-vg1
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: labels the listed classes via MutatingPolicy (admission + existing)
+    template: templates/kyverno-volumesnapshotclass-policy.yaml
+    set:
+      veleroVolumeSnapshotClasses:
+        - lvms-vg1
+        - ocs-storagecluster-rbdplugin-snapclass
+    asserts:
+      - isKind:
+          of: MutatingPolicy
+      - isAPIVersion:
+          of: policies.kyverno.io/v1
+      - equal:
+          path: spec.evaluation
+          value:
+            admission:
+              enabled: true
+            mutateExisting:
+              enabled: true
+      - equal:
+          path: spec.matchConstraints.resourceRules[0].resourceNames
+          value:
+            - lvms-vg1
+            - ocs-storagecluster-rbdplugin-snapclass
+      - matchRegex:
+          path: spec.mutations[0].applyConfiguration.expression
+          pattern: '"velero.io/csi-volumesnapshot-class": "true"'
+
+  - it: grants the background controller update only on the listed classes
+    template: templates/kyverno-volumesnapshotclass-clusterrole.yaml
+    set:
+      veleroVolumeSnapshotClasses:
+        - lvms-vg1
+    asserts:
+      - isKind:
+          of: ClusterRole
+      - equal:
+          path: metadata.labels["rbac.kyverno.io/aggregate-to-background-controller"]
+          value: "true"
+      - equal:
+          path: rules[0].resourceNames
+          value:
+            - lvms-vg1
+      - contains:
+          path: rules[0].verbs
+          content: update
+      - notExists:
+          path: rules[1].resourceNames

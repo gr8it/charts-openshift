@@ -1,0 +1,37 @@
+{{- if and .Values.kyverno.enabled .Values.veleroVolumeSnapshotClasses }}
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: {{ include "openshift-adp-config.fullname" . }}-velero-snapclass-label
+  labels:
+    {{- include "openshift-adp-config.labels" . | nindent 4 }}
+spec:
+  evaluation:
+    # label classes created/updated later (admission) and the ones already present (background)
+    admission:
+      enabled: true
+    mutateExisting:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - snapshot.storage.k8s.io
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - volumesnapshotclasses
+        resourceNames:
+          {{- toYaml .Values.veleroVolumeSnapshotClasses | nindent 10 }}
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            metadata: Object.metadata{
+              labels: {"velero.io/csi-volumesnapshot-class": "true"}
+            }
+          }
+{{- end }}
