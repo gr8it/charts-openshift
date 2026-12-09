@@ -1,0 +1,72 @@
+suite: Topology spread constraints
+templates:
+  - templates/kafkanodepool-broker.yaml
+  - templates/kafkanodepool-controller.yaml
+values:
+  - ../values.small.example.yaml
+release:
+  name: kafka
+  namespace: kafka
+
+tests:
+  - it: brokers should be spread across zones and nodes, selecting only the broker pool
+    template: templates/kafkanodepool-broker.yaml
+    asserts:
+      - equal:
+          path: spec.template.pod.topologySpreadConstraints
+          value:
+            - maxSkew: 1
+              topologyKey: topology.kubernetes.io/zone
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  strimzi.io/cluster: kafka
+                  strimzi.io/pool-name: kafka-brokers
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  strimzi.io/cluster: kafka
+                  strimzi.io/pool-name: kafka-brokers
+
+  - it: controllers should be spread across zones and nodes, selecting only the controller pool
+    template: templates/kafkanodepool-controller.yaml
+    asserts:
+      - equal:
+          path: spec.template.pod.topologySpreadConstraints
+          value:
+            - maxSkew: 1
+              topologyKey: topology.kubernetes.io/zone
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  strimzi.io/cluster: kafka
+                  strimzi.io/pool-name: kafka-controllers
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  strimzi.io/cluster: kafka
+                  strimzi.io/pool-name: kafka-controllers
+
+  - it: zone constraint should follow kafka.rack.topologyKey
+    template: templates/kafkanodepool-broker.yaml
+    set:
+      kafka.rack.topologyKey: example.com/rack
+    asserts:
+      - equal:
+          path: spec.template.pod.topologySpreadConstraints[0].topologyKey
+          value: example.com/rack
+
+  - it: pool-name selector should follow the release fullname
+    template: templates/kafkanodepool-broker.yaml
+    release:
+      name: orders
+    asserts:
+      - equal:
+          path: spec.template.pod.topologySpreadConstraints[0].labelSelector.matchLabels
+          value:
+            strimzi.io/cluster: orders-kafka
+            strimzi.io/pool-name: orders-kafka-brokers
