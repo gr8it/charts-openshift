@@ -5,6 +5,22 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-10
+
+### Added
+
+- `acm-governance` `PrometheusRule` in `openshift-monitoring` alerting on ACM governance policies: non-compliant policy (15m) and unknown / pending compliance (1h)
+  - every cluster (hub and spokes): `cluster_policy_governance_info` (`ACMClusterPolicyNonCompliant`, `ACMClusterPolicyStatusUnknown`)
+  - hub only: `policy_governance_info` of propagated policies (`ACMPolicyNonCompliant`, `ACMPolicyStatusUnknown`)
+- `kubeVersion: ">=1.32.0-0"` (OpenShift 4.19+) in `Chart.yaml`
+- `values.lint.yaml` with the required global values, so `helm lint` runs without missing value warnings
+
+### Changed
+
+- `apc-global-overrides` dependency bumped from 1.9.0 to 2.0.1 (no rendered output change)
+
+_([SPEXAPC-35735](https://aspecta.atlassian.net/browse/SPEXAPC-35735))_
+
 ## [2.0.0] - 2026-11-19
 
 ### Changed

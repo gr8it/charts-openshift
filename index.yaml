@@ -16,13 +16,13 @@ entries:
   acm-instance:
     - apiVersion: v2
       appVersion: v2.12.1
-      created: "2026-11-23T12:32:17.760696223+01:00"
+      created: "2026-12-10T13:44:25.433606809+01:00"
       dependencies:
         - name: apc-global-overrides
           repository: https://raw.githubusercontent.com/gr8it/charts-openshift/refs/heads/main/
           version: 2.0.1
       description: A Helm chart to create ACM instance CR
-      digest: 84c157f9fb0b55e94b7fd9ad6acaf50d52351ed94bb9e5cfe56c05c166bbfd32
+      digest: 1a47ac6bee8defa14975bc44447be22d9f18ff92057501a29a331ac81ac59e1e
       name: acm-instance
       type: application
       urls:
@@ -4926,6 +4926,28 @@ entries:
       version: 1.0.0
   monitoring:
     - apiVersion: v2
+      created: "2026-12-10T13:42:51.626225564+01:00"
+      dependencies:
+        - name: apc-global-overrides
+          repository: https://raw.githubusercontent.com/gr8it/charts-openshift/refs/heads/main/
+          version: 2.0.1
+        - alias: backups
+          condition: backups.enabled
+          name: openshift-adp-backups
+          repository: https://raw.githubusercontent.com/gr8it/charts-openshift/refs/heads/main/
+          version: 1.0.0
+      description:
+        Helm chart for OpenShift cluster monitoring (ClusterMonitoringConfig,
+        UserWorkloadMonitoringConfig, AlertManager via ESO, Kyverno PrometheusRule generation
+        for cluster and user workload monitoring namespaces)
+      digest: 5a933364abc4d34275875b6bbbce4b240f8cfcc4339ded563adbbdef17174539
+      kubeVersion: ">=1.32.0-0"
+      name: monitoring
+      type: application
+      urls:
+        - packaged_charts/monitoring-2.1.0.tgz
+      version: 2.1.0
+    - apiVersion: v2
       created: "2026-12-07T11:44:09.3584574+01:00"
       dependencies:
         - name: apc-global-overrides
@@ -5572,6 +5594,22 @@ entries:
         - packaged_charts/monitoring-reminder-1.0.0.tgz
       version: 1.0.0
   multi-cluster-observability:
+    - apiVersion: v2
+      created: "2026-12-10T13:43:00.834633217+01:00"
+      dependencies:
+        - name: apc-global-overrides
+          repository: https://raw.githubusercontent.com/gr8it/charts-openshift/refs/heads/main/
+          version: 2.0.1
+      description:
+        A Helm chart for ACM MultiClusterObservability and related observability
+        resources
+      digest: 2863e7a727fc0f025ecff1f9e191d45b377358f3ee1d05c0dcaac5808ec05126
+      kubeVersion: ">=1.32.0-0"
+      name: multi-cluster-observability
+      type: application
+      urls:
+        - packaged_charts/multi-cluster-observability-2.1.1.tgz
+      version: 2.1.1
     - apiVersion: v2
       created: "2026-12-10T10:31:26.103763582+01:00"
       dependencies:
@@ -7245,4 +7283,4 @@ entries:
       urls:
         - packaged_charts/veeam-exporter-1.0.0.tgz
       version: 1.0.0
-generated: "2026-12-10T10:31:26.100920866+01:00"
+generated: "2026-12-10T13:44:25.432576109+01:00"
