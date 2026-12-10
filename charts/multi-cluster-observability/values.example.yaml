@@ -1,0 +1,15 @@
+global:
+  apc:
+    environmentShort: h
+    cluster:
+      isHub: true
+    proxy: http://proxy.example.com:8080
+    noProxy: .cluster.local,.svc,10.0.0.0/16
+    proxyCIDRs:
+      - 10.0.0.10/32
+      - 10.0.0.11/32
+    services:
+      externalSecretsOperator:
+        defaultClusterSecretStore: vault-hub-secret-store
+      vault:
+        KVmountPlatform: apc-platform

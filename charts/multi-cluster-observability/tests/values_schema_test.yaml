@@ -1,0 +1,44 @@
+suite: Values schema
+templates:
+  - templates/configmap-metrics-allowlists.yaml
+values:
+  - ../values.example.yaml
+release:
+  name: multi-cluster-observability
+  namespace: open-cluster-management-observability
+
+tests:
+  - it: accepts values.example.yaml
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: rejects unknown top-level keys
+    set:
+      metricAllowlists:
+        enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "additional properties 'metricAllowlists' not allowed"
+
+  - it: rejects a metrics allowlist that is both hubOnly and spokeOnly
+    set:
+      metricsAllowlists:
+        configMaps:
+          - name: observability-metrics-custom-allowlist
+            namespace: open-cluster-management-observability
+            dataKey: metrics_list.yaml
+            hubOnly: true
+            spokeOnly: true
+            names:
+              - up
+    asserts:
+      - failedTemplate:
+          errorPattern: "'not' failed"
+
+  - it: rejects an invalid retention duration
+    set:
+      retentionConfig:
+        retentionResolutionRaw: 35days
+    asserts:
+      - failedTemplate:
+          errorPattern: "retentionResolutionRaw"

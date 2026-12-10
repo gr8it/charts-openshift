@@ -1,3 +1,18 @@
+## uses following global values => do not set here
+# global:
+#   apc:
+#     environmentShort:
+#     cluster:
+#       isHub:
+#     proxy:
+#     noProxy:
+#     proxyCIDRs:
+#     services:
+#       externalSecretsOperator:
+#         defaultClusterSecretStore:
+#       vault:
+#         KVmountPlatform:
+
 alertmanagerConfig:
   vault:
     key: msteams
@@ -21,6 +36,7 @@ metricsAllowlists:
         - kube_pod_labels
         - kube_secret_owner
         - kube_persistentvolumeclaim_info
+        - cluster_policy_governance_info
     - name: observability-metrics-custom-allowlist
       namespace: apc-blackbox-exporter
       dataKey: uwl_metrics_list.yaml

@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.1.0] - 2026-12-10
+
+### Added
+
+- `cluster_policy_governance_info` (ACM governance policy compliance) added to the hub metrics allowlist
+- `kubeVersion: ">=1.32.0-0"` (OpenShift 4.19+) in `Chart.yaml`
+- `values.schema.json` validating chart values (unknown keys are rejected)
+- `values.example.yaml`; snapshot test now renders it, including proxy settings
+
+### Changed
+
+- `apc-global-overrides` dependency bumped from 1.8.0 to 2.0.1 (no rendered output change)
+
+_([SPEXAPC-35735](https://aspecta.atlassian.net/browse/SPEXAPC-35735))_
+
 ## [2.0.0] - 2026-11-19
 
 ### Changed
@@ -25,12 +40,10 @@ _([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
 
 _([SPEXAPC-3367](https://aspecta.atlassian.net/browse/SPEXAPC-3367))_
 
-
 ### Added
 
 - MongoDB instance report metrics added to the UWL allowlist
 - MongoDB instances per namespace panel to the "MongoDB service availability" dashboard
-
 
 ## [1.0.0] - 2026-04-25
 
