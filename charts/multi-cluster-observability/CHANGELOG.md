@@ -9,6 +9,10 @@
 - `values.schema.json` validating chart values (unknown keys are rejected)
 - `values.example.yaml`; snapshot test now renders it, including proxy settings
 
+### Changed
+
+- `apc-global-overrides` dependency bumped from 1.8.0 to 2.0.1 (no rendered output change)
+
 _([SPEXAPC-35735](https://aspecta.atlassian.net/browse/SPEXAPC-35735))_
 
 ## [2.0.0] - 2026-11-19
