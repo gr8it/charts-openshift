@@ -1,0 +1,25 @@
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: patch-l2advertisement
+  labels:
+    {{- include "metallb-config.labels" . | nindent 4 }}
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["metallb.io"]
+        apiVersions: ["v1beta1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["l2advertisements"]
+  matchConditions:
+    - name: no-interfaces
+      expression: size(object.?spec.?interfaces.orValue([])) == 0
+  mutations:
+    # JSONPatch, not ApplyConfiguration: spec.interfaces is an atomic list, which ApplyConfiguration may not mutate
+    # JSON Patch cannot add below a missing parent, so add the whole spec when an L2Advertisement has none
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          has(object.spec)
+          ? [JSONPatch{op: "add", path: "/spec/interfaces", value: [{{ .Values.metallbInterface | quote }}]}]
+          : [JSONPatch{op: "add", path: "/spec", value: {"interfaces": [{{ .Values.metallbInterface | quote }}]}}]
