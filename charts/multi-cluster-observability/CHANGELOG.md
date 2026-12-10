@@ -5,6 +5,9 @@
 ### Added
 
 - `cluster_policy_governance_info` (ACM governance policy compliance) added to the hub metrics allowlist
+- `kubeVersion: ">=1.32.0-0"` (OpenShift 4.19+) in `Chart.yaml`
+- `values.schema.json` validating chart values (unknown keys are rejected)
+- `values.example.yaml`; snapshot test now renders it, including proxy settings
 
 _([SPEXAPC-35735](https://aspecta.atlassian.net/browse/SPEXAPC-35735))_
 

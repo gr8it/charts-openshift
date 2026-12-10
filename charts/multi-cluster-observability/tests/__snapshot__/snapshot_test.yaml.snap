@@ -34,6 +34,9 @@ manifests should match snapshot:
               - name: "teams_aspecta"
                 msteams_configs:
                   - send_resolved: true
+                    http_config:
+                      proxy_url: http://proxy.example.com:8080
+                      no_proxy: .cluster.local,.svc,10.0.0.0/16
                     webhook_url: "{{ .webhookUrl }}"
               "route":
                 "group_by": ['alertname', 'cluster', 'service']
@@ -490,6 +493,28 @@ manifests should match snapshot:
           tlsSecretMountPath: /etc/ssl/certs/thanos
           tlsSecretName: thanos-tls-ca
   25: |
+    apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      labels:
+        app.kubernetes.io/instance: multi-cluster-observability
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: multi-cluster-observability
+        app.kubernetes.io/part-of: multi-cluster-observability
+        helm.sh/chart: multi-cluster-observability-2.1.0
+      name: multi-cluster-observability-multi-cluster-observability-allow-proxy
+      namespace: open-cluster-management-observability
+    spec:
+      egress:
+        - to:
+            - ipBlock:
+                cidr: 10.0.0.10/32
+            - ipBlock:
+                cidr: 10.0.0.11/32
+      podSelector: {}
+      policyTypes:
+        - Egress
+  26: |
     apiVersion: objectbucket.io/v1alpha1
     kind: ObjectBucketClaim
     metadata:
@@ -504,7 +529,7 @@ manifests should match snapshot:
     spec:
       generateBucketName: acm-thanos-rgw
       storageClassName: ocs-storagecluster-ceph-rgw
-  26: |
+  27: |
     apiVersion: policies.kyverno.io/v1
     kind: NamespacedGeneratingPolicy
     metadata:
@@ -580,7 +605,7 @@ manifests should match snapshot:
           name: obcSecret
         - expression: resource.Get("v1", "configmaps", object.metadata.name)
           name: obcConfigMap
-  27: |
+  28: |
     apiVersion: policies.kyverno.io/v1
     kind: NamespacedGeneratingPolicy
     metadata:
