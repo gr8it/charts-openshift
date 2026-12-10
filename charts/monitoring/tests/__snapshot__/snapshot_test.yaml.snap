@@ -7,7 +7,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-alerting-rules
       namespace: openshift-monitoring
     spec:
@@ -42,7 +42,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
         rbac.kyverno.io/aggregate-to-admission-controller: "true"
       name: kyverno:admission-controller:monitoring
     rules:
@@ -113,7 +113,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-monitoring-config
       namespace: openshift-monitoring
   4: |
@@ -176,7 +176,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: user-workload-monitoring-config
       namespace: openshift-user-workload-monitoring
   5: |
@@ -187,7 +187,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: vault-bastion
       namespace: apc-monitoring-bastion
     subsets:
@@ -205,7 +205,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: alertmanager-receivers
       namespace: openshift-monitoring
     spec:
@@ -227,7 +227,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: alertmanager-uwm-receivers
       namespace: openshift-user-workload-monitoring
     spec:
@@ -249,7 +249,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-policy-application
     spec:
       evaluation:
@@ -301,7 +301,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-policy-cluster-monitoring
     spec:
       evaluation:
@@ -339,7 +339,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-policy-non-application
     spec:
       evaluation:
@@ -379,7 +379,68 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
+      name: acm-governance
+      namespace: openshift-monitoring
+    spec:
+      groups:
+        - name: acm-governance
+          rules:
+            - alert: ACMClusterPolicyNonCompliant
+              annotations:
+                description: The {{ $labels.kind }} {{ $labels.policy }} in namespace {{ $labels.policy_namespace }} reports NonCompliant on cluster {{ $externalLabels.clusterName }}; check the policy status in the ACM Governance console.
+                summary: ACM policy {{ $labels.policy_namespace }}/{{ $labels.policy }} is non-compliant on cluster {{ $externalLabels.clusterName }}
+              expr: |
+                cluster_policy_governance_info == 1
+              for: 15m
+              labels:
+                severity: warning
+                team: platform
+                vendor: aspecta
+            - alert: ACMClusterPolicyStatusUnknown
+              annotations:
+                description: The {{ $labels.kind }} {{ $labels.policy }} in namespace {{ $labels.policy_namespace }} has been in an unknown / pending state on cluster {{ $externalLabels.clusterName }} for more than 1 hour.
+                summary: ACM policy {{ $labels.policy_namespace }}/{{ $labels.policy }} has unknown compliance on cluster {{ $externalLabels.clusterName }}
+              expr: |
+                cluster_policy_governance_info == -1
+              for: 1h
+              labels:
+                severity: warning
+                team: platform
+                vendor: aspecta
+        - name: acm-governance-hub
+          rules:
+            - alert: ACMPolicyNonCompliant
+              annotations:
+                description: The propagated policy {{ $labels.policy }} reports NonCompliant on cluster {{ $labels.cluster_namespace }}; check the policy status in the ACM Governance console.
+                summary: ACM policy {{ $labels.policy_namespace }}/{{ $labels.policy }} is non-compliant on cluster {{ $labels.cluster_namespace }}
+              expr: |
+                policy_governance_info{type="propagated"} == 1
+              for: 15m
+              labels:
+                severity: warning
+                team: platform
+                vendor: aspecta
+            - alert: ACMPolicyStatusUnknown
+              annotations:
+                description: The propagated policy {{ $labels.policy }} has been in an unknown / pending state on cluster {{ $labels.cluster_namespace }} for more than 1 hour; the cluster may be unreachable or the policy controllers are not reporting.
+                summary: ACM policy {{ $labels.policy_namespace }}/{{ $labels.policy }} has unknown compliance on cluster {{ $labels.cluster_namespace }}
+              expr: |
+                policy_governance_info{type="propagated"} == -1
+              for: 1h
+              labels:
+                severity: warning
+                team: platform
+                vendor: aspecta
+  12: |
+    apiVersion: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    metadata:
+      labels:
+        app.kubernetes.io/instance: monitoring
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: monitoring
+        helm.sh/chart: monitoring-2.1.0
       name: disk-raid-array-monitoring
       namespace: openshift-monitoring
     spec:
@@ -412,7 +473,7 @@ manifests should match snapshot (hub cluster):
                 severity: warning
                 team: platform
                 vendor: aspecta
-  12: |
+  13: |
     apiVersion: monitoring.coreos.com/v1
     kind: PrometheusRule
     metadata:
@@ -420,7 +481,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: ldap-monitoring
       namespace: apc-monitoring-bastion
     spec:
@@ -459,7 +520,7 @@ manifests should match snapshot (hub cluster):
                 severity: warning
                 team: platform
                 vendor: aspecta
-  13: |
+  14: |
     apiVersion: monitoring.coreos.com/v1
     kind: PrometheusRule
     metadata:
@@ -467,7 +528,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: user-workload-monitoring-thanos-rules
       namespace: apc-observability
     spec:
@@ -485,7 +546,7 @@ manifests should match snapshot (hub cluster):
               labels:
                 namespace: apc-observability
                 severity: none
-  14: |
+  15: |
     apiVersion: external-secrets.io/v1beta1
     kind: ExternalSecret
     metadata:
@@ -493,7 +554,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: alertmanager-user-workload
       namespace: openshift-user-workload-monitoring
     spec:
@@ -515,9 +576,9 @@ manifests should match snapshot (hub cluster):
               app.kubernetes.io/instance: monitoring
               app.kubernetes.io/managed-by: Helm
               app.kubernetes.io/name: monitoring
-              helm.sh/chart: monitoring-2.0.0
+              helm.sh/chart: monitoring-2.1.0
           type: Opaque
-  15: |
+  16: |
     apiVersion: external-secrets.io/v1beta1
     kind: ExternalSecret
     metadata:
@@ -525,7 +586,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: alertmanager-main
       namespace: openshift-monitoring
     spec:
@@ -547,9 +608,9 @@ manifests should match snapshot (hub cluster):
               app.kubernetes.io/instance: monitoring
               app.kubernetes.io/managed-by: Helm
               app.kubernetes.io/name: monitoring
-              helm.sh/chart: monitoring-2.0.0
+              helm.sh/chart: monitoring-2.1.0
           type: Opaque
-  16: |
+  17: |
     apiVersion: v1
     kind: Service
     metadata:
@@ -558,7 +619,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: vault-bastion
       namespace: apc-monitoring-bastion
     spec:
@@ -568,7 +629,7 @@ manifests should match snapshot (hub cluster):
           port: 8200
           targetPort: 8200
       type: ClusterIP
-  17: |
+  18: |
     apiVersion: monitoring.coreos.com/v1
     kind: ServiceMonitor
     metadata:
@@ -576,7 +637,7 @@ manifests should match snapshot (hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: vault-bastion
       namespace: apc-monitoring-bastion
     spec:
@@ -605,7 +666,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-alerting-rules
       namespace: openshift-monitoring
     spec:
@@ -640,7 +701,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
         rbac.kyverno.io/aggregate-to-admission-controller: "true"
       name: kyverno:admission-controller:monitoring
     rules:
@@ -711,7 +772,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-monitoring-config
       namespace: openshift-monitoring
   4: |
@@ -755,7 +816,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: user-workload-monitoring-config
       namespace: openshift-user-workload-monitoring
   5: |
@@ -766,7 +827,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: vault-bastion
       namespace: apc-monitoring-bastion
     subsets:
@@ -784,7 +845,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: alertmanager-receivers
       namespace: openshift-monitoring
     spec:
@@ -806,7 +867,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: alertmanager-uwm-receivers
       namespace: openshift-user-workload-monitoring
     spec:
@@ -828,7 +889,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-policy-application
     spec:
       evaluation:
@@ -880,7 +941,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-policy-cluster-monitoring
     spec:
       evaluation:
@@ -918,7 +979,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: cluster-policy-non-application
     spec:
       evaluation:
@@ -958,7 +1019,44 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
+      name: acm-governance
+      namespace: openshift-monitoring
+    spec:
+      groups:
+        - name: acm-governance
+          rules:
+            - alert: ACMClusterPolicyNonCompliant
+              annotations:
+                description: The {{ $labels.kind }} {{ $labels.policy }} in namespace {{ $labels.policy_namespace }} reports NonCompliant on cluster {{ $externalLabels.clusterName }}; check the policy status in the ACM Governance console.
+                summary: ACM policy {{ $labels.policy_namespace }}/{{ $labels.policy }} is non-compliant on cluster {{ $externalLabels.clusterName }}
+              expr: |
+                cluster_policy_governance_info == 1
+              for: 15m
+              labels:
+                severity: warning
+                team: platform
+                vendor: aspecta
+            - alert: ACMClusterPolicyStatusUnknown
+              annotations:
+                description: The {{ $labels.kind }} {{ $labels.policy }} in namespace {{ $labels.policy_namespace }} has been in an unknown / pending state on cluster {{ $externalLabels.clusterName }} for more than 1 hour.
+                summary: ACM policy {{ $labels.policy_namespace }}/{{ $labels.policy }} has unknown compliance on cluster {{ $externalLabels.clusterName }}
+              expr: |
+                cluster_policy_governance_info == -1
+              for: 1h
+              labels:
+                severity: warning
+                team: platform
+                vendor: aspecta
+  12: |
+    apiVersion: monitoring.coreos.com/v1
+    kind: PrometheusRule
+    metadata:
+      labels:
+        app.kubernetes.io/instance: monitoring
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: monitoring
+        helm.sh/chart: monitoring-2.1.0
       name: disk-raid-array-monitoring
       namespace: openshift-monitoring
     spec:
@@ -991,7 +1089,7 @@ manifests should match snapshot (non-hub cluster):
                 severity: warning
                 team: platform
                 vendor: aspecta
-  12: |
+  13: |
     apiVersion: monitoring.coreos.com/v1
     kind: PrometheusRule
     metadata:
@@ -999,7 +1097,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: ldap-monitoring
       namespace: apc-monitoring-bastion
     spec:
@@ -1038,7 +1136,7 @@ manifests should match snapshot (non-hub cluster):
                 severity: warning
                 team: platform
                 vendor: aspecta
-  13: |
+  14: |
     apiVersion: monitoring.coreos.com/v1
     kind: PrometheusRule
     metadata:
@@ -1046,7 +1144,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: user-workload-monitoring-thanos-rules
       namespace: apc-observability
     spec:
@@ -1064,7 +1162,7 @@ manifests should match snapshot (non-hub cluster):
               labels:
                 namespace: apc-observability
                 severity: none
-  14: |
+  15: |
     apiVersion: external-secrets.io/v1beta1
     kind: ExternalSecret
     metadata:
@@ -1072,7 +1170,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: alertmanager-user-workload
       namespace: openshift-user-workload-monitoring
     spec:
@@ -1094,9 +1192,9 @@ manifests should match snapshot (non-hub cluster):
               app.kubernetes.io/instance: monitoring
               app.kubernetes.io/managed-by: Helm
               app.kubernetes.io/name: monitoring
-              helm.sh/chart: monitoring-2.0.0
+              helm.sh/chart: monitoring-2.1.0
           type: Opaque
-  15: |
+  16: |
     apiVersion: external-secrets.io/v1beta1
     kind: ExternalSecret
     metadata:
@@ -1104,7 +1202,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: alertmanager-main
       namespace: openshift-monitoring
     spec:
@@ -1126,9 +1224,9 @@ manifests should match snapshot (non-hub cluster):
               app.kubernetes.io/instance: monitoring
               app.kubernetes.io/managed-by: Helm
               app.kubernetes.io/name: monitoring
-              helm.sh/chart: monitoring-2.0.0
+              helm.sh/chart: monitoring-2.1.0
           type: Opaque
-  16: |
+  17: |
     apiVersion: v1
     kind: Service
     metadata:
@@ -1137,7 +1235,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: vault-bastion
       namespace: apc-monitoring-bastion
     spec:
@@ -1147,7 +1245,7 @@ manifests should match snapshot (non-hub cluster):
           port: 8200
           targetPort: 8200
       type: ClusterIP
-  17: |
+  18: |
     apiVersion: monitoring.coreos.com/v1
     kind: ServiceMonitor
     metadata:
@@ -1155,7 +1253,7 @@ manifests should match snapshot (non-hub cluster):
         app.kubernetes.io/instance: monitoring
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: monitoring
-        helm.sh/chart: monitoring-2.0.0
+        helm.sh/chart: monitoring-2.1.0
       name: vault-bastion
       namespace: apc-monitoring-bastion
     spec:

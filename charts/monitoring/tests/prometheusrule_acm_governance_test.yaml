@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: PrometheusRule acm-governance
+templates:
+  - templates/prometheusrule-acm-governance.yaml
+values:
+  - ../values.example.yaml
+release:
+  name: monitoring
+  namespace: openshift-monitoring
+
+tests:
+  - it: alerts on non-compliant and unknown managed cluster policy states
+    asserts:
+      - isKind:
+          of: PrometheusRule
+      - equal:
+          path: metadata.namespace
+          value: openshift-monitoring
+      - equal:
+          path: spec.groups[0].name
+          value: acm-governance
+      - lengthEqual:
+          path: spec.groups[0].rules
+          count: 2
+      - equal:
+          path: spec.groups[0].rules[0].alert
+          value: ACMClusterPolicyNonCompliant
+      - equal:
+          path: spec.groups[0].rules[0].expr
+          value: |
+            cluster_policy_governance_info == 1
+      - equal:
+          path: spec.groups[0].rules[1].alert
+          value: ACMClusterPolicyStatusUnknown
+      - equal:
+          path: spec.groups[0].rules[1].expr
+          value: |
+            cluster_policy_governance_info == -1
+
+  - it: alerts on non-compliant and unknown propagated policy states on the hub
+    asserts:
+      - lengthEqual:
+          path: spec.groups
+          count: 2
+      - equal:
+          path: spec.groups[1].name
+          value: acm-governance-hub
+      - lengthEqual:
+          path: spec.groups[1].rules
+          count: 2
+      - equal:
+          path: spec.groups[1].rules[0].alert
+          value: ACMPolicyNonCompliant
+      - equal:
+          path: spec.groups[1].rules[0].expr
+          value: |
+            policy_governance_info{type="propagated"} == 1
+      - equal:
+          path: spec.groups[1].rules[1].alert
+          value: ACMPolicyStatusUnknown
+      - equal:
+          path: spec.groups[1].rules[1].expr
+          value: |
+            policy_governance_info{type="propagated"} == -1
+
+  - it: every alert carries severity, vendor and team labels
+    asserts:
+      - notExists:
+          path: spec.groups[*].rules[?(@.labels.severity != "warning" || @.labels.vendor != "aspecta" || @.labels.team != "platform")]
+
+  - it: renders only the managed cluster rules on spoke clusters
+    set:
+      global.apc.cluster.isHub: false
+    asserts:
+      - lengthEqual:
+          path: spec.groups
+          count: 1
+      - equal:
+          path: spec.groups[0].name
+          value: acm-governance
+
+  - it: keeps Prometheus templating in annotations unrendered by Helm
+    asserts:
+      - equal:
+          path: spec.groups[0].rules[0].annotations.summary
+          value: ACM policy {{ $labels.policy_namespace }}/{{ $labels.policy }} is non-compliant on cluster {{ $externalLabels.clusterName }}
+      - equal:
+          path: spec.groups[1].rules[0].annotations.summary
+          value: ACM policy {{ $labels.policy_namespace }}/{{ $labels.policy }} is non-compliant on cluster {{ $labels.cluster_namespace }}

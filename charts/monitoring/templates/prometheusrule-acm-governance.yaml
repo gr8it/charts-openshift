@@ -1,0 +1,64 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: acm-governance
+  namespace: openshift-monitoring
+  labels:
+    {{- include "monitoring.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: acm-governance
+      rules:
+        # cluster_policy_governance_info is exposed by the ACM governance framework on every managed cluster (hub included)
+        # values: 0 = compliant, 1 = non-compliant, -1 = unknown / pending
+        # clusterName is an external label (configmap-cluster-monitoring.yaml), hence $externalLabels, not $labels
+        - alert: ACMClusterPolicyNonCompliant
+          annotations:
+            summary: ACM policy {{ `{{ $labels.policy_namespace }}/{{ $labels.policy }}` }} is non-compliant on cluster {{ `{{ $externalLabels.clusterName }}` }}
+            description: The {{ `{{ $labels.kind }} {{ $labels.policy }}` }} in namespace {{ `{{ $labels.policy_namespace }}` }} reports NonCompliant on cluster {{ `{{ $externalLabels.clusterName }}` }}; check the policy status in the ACM Governance console.
+          expr: |
+            cluster_policy_governance_info == 1
+          for: 15m
+          labels:
+            severity: warning
+            vendor: aspecta
+            team: platform
+        - alert: ACMClusterPolicyStatusUnknown
+          annotations:
+            summary: ACM policy {{ `{{ $labels.policy_namespace }}/{{ $labels.policy }}` }} has unknown compliance on cluster {{ `{{ $externalLabels.clusterName }}` }}
+            description: The {{ `{{ $labels.kind }} {{ $labels.policy }}` }} in namespace {{ `{{ $labels.policy_namespace }}` }} has been in an unknown / pending state on cluster {{ `{{ $externalLabels.clusterName }}` }} for more than 1 hour.
+          expr: |
+            cluster_policy_governance_info == -1
+          for: 1h
+          labels:
+            severity: warning
+            vendor: aspecta
+            team: platform
+    {{- if eq "true" (include "apc-global-overrides.clusterIsHub" .) }}
+    - name: acm-governance-hub
+      rules:
+        # policy_governance_info is exposed by the ACM policy propagator on the hub for every cluster a root policy is propagated to
+        # values: 0 = compliant, 1 = non-compliant, -1 = unknown / pending
+        - alert: ACMPolicyNonCompliant
+          annotations:
+            summary: ACM policy {{ `{{ $labels.policy_namespace }}/{{ $labels.policy }}` }} is non-compliant on cluster {{ `{{ $labels.cluster_namespace }}` }}
+            description: The propagated policy {{ `{{ $labels.policy }}` }} reports NonCompliant on cluster {{ `{{ $labels.cluster_namespace }}` }}; check the policy status in the ACM Governance console.
+          expr: |
+            policy_governance_info{type="propagated"} == 1
+          for: 15m
+          labels:
+            severity: warning
+            vendor: aspecta
+            team: platform
+        - alert: ACMPolicyStatusUnknown
+          annotations:
+            summary: ACM policy {{ `{{ $labels.policy_namespace }}/{{ $labels.policy }}` }} has unknown compliance on cluster {{ `{{ $labels.cluster_namespace }}` }}
+            description: The propagated policy {{ `{{ $labels.policy }}` }} has been in an unknown / pending state on cluster {{ `{{ $labels.cluster_namespace }}` }} for more than 1 hour; the cluster may be unreachable or the policy controllers are not reporting.
+          expr: |
+            policy_governance_info{type="propagated"} == -1
+          for: 1h
+          labels:
+            severity: warning
+            vendor: aspecta
+            team: platform
+    {{- end }}

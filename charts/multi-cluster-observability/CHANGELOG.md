@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.1] - 2026-12-10
+
+### Removed
+
+- `cluster_policy_governance_info` from the hub metrics allowlist again: the governance alerts are evaluated by each cluster's own monitoring (`monitoring` chart), not by the observability Thanos Ruler
+
+_([SPEXAPC-35735](https://aspecta.atlassian.net/browse/SPEXAPC-35735))_
+
 ## [2.1.0] - 2026-12-10
 
 ### Added
