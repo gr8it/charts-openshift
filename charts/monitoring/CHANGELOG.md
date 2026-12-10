@@ -5,6 +5,16 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-11-19
+
+### Changed
+
+- **Breaking:** requires Kyverno >= 1.19, `cluster-policy-application`, `cluster-policy-non-application` and `cluster-policy-cluster-monitoring` `ClusterPolicies` migrated to CEL, names kept so existing PrometheusRules are adopted
+- `files/namespace-rules.yaml` uses the Kyverno CEL placeholder `(( object.metadata.name ))` instead of JMESPath `{{ request.object.metadata.name }}` and no longer escapes `{{ $labels }}`
+- the three `GeneratingPolicies` keep the generated resources when the policy is deleted (`orphanDownstreamOnPolicyDelete`), same as the pre-2.0.0 `ClusterPolicy`, so rolling back to the `ClusterPolicy` does not delete them
+
+_([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
+
 ## [1.3.3] - 2026-11-23
 
 _([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
