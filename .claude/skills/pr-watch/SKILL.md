@@ -11,7 +11,7 @@ Runs only while this Claude Code session is open. Polling is a shell script (no 
 
 Call Monitor with:
 
-- command: `bash /home/psedlak/github/gr8it/charts-openshift/.claude/pr-watch/poll.sh`
+- command: `bash "$(git rev-parse --show-toplevel)/.claude/skills/pr-watch/poll.sh"`
 - description: `PRs awaiting my review (charts-openshift, conf-socpoist)`
 - timeout_ms: `1800000`
 
