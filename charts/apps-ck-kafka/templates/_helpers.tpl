@@ -30,7 +30,8 @@ Create a default fully qualified app name.
 
 {{/*
 Topology spread constraints for a node pool: spread its pods evenly across racks (zones) and nodes.
-nodeTaintsPolicy Honor ignores cordoned nodes, so that a node drain is not blocked by a Pending pod and the PDB.
+nodeTaintsPolicy Honor leaves nodes with untolerated taints (e.g. cordoned ones) out of the skew calculation. With the
+default (Ignore), an empty cordoned node can keep an evicted pod Pending. PDBs apply either way.
 Usage: {{ include "apps-ck-kafka.topologySpreadConstraints" (list $ "brokers") }}
 */}}
 {{- define "apps-ck-kafka.topologySpreadConstraints" -}}

@@ -12,10 +12,11 @@ _([SPEXAPC-33925](https://aspecta.atlassian.net/browse/SPEXAPC-33925))_
 ### Changed
 
 - bump `apc-global-overrides` from 1.5.0 to 2.0.1 (no rendered output change)
+- raise `kubeVersion` to `>=1.32.0-0` (OpenShift 4.19)
 
 ### Added
 
-- topology spread constraints on broker and controller node pools: pods of each pool are spread evenly across zones (`kafka.rack.topologyKey`) and nodes, `whenUnsatisfiable: DoNotSchedule`, `nodeTaintsPolicy: Honor` (cordoned nodes are ignored, so node drains are not blocked)
+- topology spread constraints on broker and controller node pools: pods of each pool are spread evenly across zones (`kafka.rack.topologyKey`) and nodes, `whenUnsatisfiable: DoNotSchedule`, `nodeTaintsPolicy: Honor` (nodes with taints the pod does not tolerate, e.g. cordoned ones, are left out of the skew calculation; PDBs still apply)
 
 ## [2.0.0] - 2026-11-19
 
