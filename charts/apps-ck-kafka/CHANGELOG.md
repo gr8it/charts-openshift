@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _([SPEXAPC-33925](https://aspecta.atlassian.net/browse/SPEXAPC-33925))_
 
+### Changed
+
+- bump `apc-global-overrides` from 1.5.0 to 2.0.1 (no rendered output change)
+
 ### Added
 
 - topology spread constraints on broker and controller node pools: pods of each pool are spread evenly across zones (`kafka.rack.topologyKey`) and nodes, `whenUnsatisfiable: DoNotSchedule`, `nodeTaintsPolicy: Honor` (cordoned nodes are ignored, so node drains are not blocked)
