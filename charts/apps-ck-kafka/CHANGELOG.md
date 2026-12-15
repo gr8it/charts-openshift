@@ -11,7 +11,7 @@ _([SPEXAPC-33925](https://aspecta.atlassian.net/browse/SPEXAPC-33925))_
 
 ### Added
 
-- topology spread constraints on broker and controller node pools: pods of each pool are spread evenly across zones (`kafka.rack.topologyKey`) and nodes, `whenUnsatisfiable: DoNotSchedule`
+- topology spread constraints on broker and controller node pools: pods of each pool are spread evenly across zones (`kafka.rack.topologyKey`) and nodes, `whenUnsatisfiable: DoNotSchedule`, `nodeTaintsPolicy: Honor` (cordoned nodes are ignored, so node drains are not blocked)
 
 ## [2.0.0] - 2026-11-19
 

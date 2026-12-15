@@ -30,6 +30,7 @@ Create a default fully qualified app name.
 
 {{/*
 Topology spread constraints for a node pool: spread its pods evenly across racks (zones) and nodes.
+nodeTaintsPolicy Honor ignores cordoned nodes, so that a node drain is not blocked by a Pending pod and the PDB.
 Usage: {{ include "apps-ck-kafka.topologySpreadConstraints" (list $ "brokers") }}
 */}}
 {{- define "apps-ck-kafka.topologySpreadConstraints" -}}
@@ -39,6 +40,7 @@ Usage: {{ include "apps-ck-kafka.topologySpreadConstraints" (list $ "brokers") }
 - maxSkew: 1
   topologyKey: {{ . }}
   whenUnsatisfiable: DoNotSchedule
+  nodeTaintsPolicy: Honor
   labelSelector:
     matchLabels:
       strimzi.io/cluster: {{ include "apps-ck-kafka.fullname" $root }}
