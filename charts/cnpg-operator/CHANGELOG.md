@@ -5,6 +5,13 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-12-15
+
+### Fixed
+
+- `CNPGOperatorReconciliationErrors` no longer fires when retention deletes a Backup ([cloudnative-pg#11483](https://github.com/cloudnative-pg/cloudnative-pg/issues/11483))
+- Add controller name to the `CNPGOperatorReconciliationErrors` description
+
 ## [1.5.0] - 2026-11-20
 
 ### Changed

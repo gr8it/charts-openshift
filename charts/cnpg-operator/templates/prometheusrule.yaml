@@ -22,10 +22,15 @@ spec:
         team: platform
     - alert: CNPGOperatorReconciliationErrors
       annotations:
-        description: "CNPG operator has reconciliation errors"
+        description: "CNPG operator has reconciliation errors in controller {{"{{"}} $labels.controller {{"}}"}}"
         summary: "CNPG reconciliation errors detected"
       expr: |
-        increase(controller_runtime_reconcile_errors_total{job="{{ .Release.Namespace }}/{{ include "cnpg-operator.fullname" . }}"}[15m]) > 0
+        increase(controller_runtime_reconcile_errors_total{job="{{ .Release.Namespace }}/{{ include "cnpg-operator.fullname" . }}", controller!="backup"}[15m]) > 0
+        or
+        (
+          increase(controller_runtime_reconcile_errors_total{job="{{ .Release.Namespace }}/{{ include "cnpg-operator.fullname" . }}", controller="backup"}[15m])
+          - increase(controller_runtime_terminal_reconcile_errors_total{job="{{ .Release.Namespace }}/{{ include "cnpg-operator.fullname" . }}", controller="backup"}[15m])
+        ) > 0
       for: 5m
       labels:
         severity: warning

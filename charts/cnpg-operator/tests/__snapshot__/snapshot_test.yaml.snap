@@ -8,7 +8,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cnpg-operator
         app.kubernetes.io/version: v1.30.2
-        helm.sh/chart: cnpg-operator-1.5.0
+        helm.sh/chart: cnpg-operator-1.5.1
         rbac.authorization.k8s.io/aggregate-to-admin: "true"
         rbac.authorization.k8s.io/aggregate-to-edit: "true"
       name: cnpg-operator-objectstore-edit
@@ -34,7 +34,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cnpg-operator
         app.kubernetes.io/version: v1.30.2
-        helm.sh/chart: cnpg-operator-1.5.0
+        helm.sh/chart: cnpg-operator-1.5.1
         rbac.authorization.k8s.io/aggregate-to-view: "true"
       name: cnpg-operator-objectstore-view
     rules:
@@ -55,7 +55,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cnpg-operator
         app.kubernetes.io/version: v1.30.2
-        helm.sh/chart: cnpg-operator-1.5.0
+        helm.sh/chart: cnpg-operator-1.5.1
       name: cnpg-operator
       namespace: apc-cnpg-operator
     spec:
@@ -76,7 +76,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cnpg-operator
         app.kubernetes.io/version: v1.30.2
-        helm.sh/chart: cnpg-operator-1.5.0
+        helm.sh/chart: cnpg-operator-1.5.1
       name: cnpg-operator
       namespace: apc-cnpg-operator
     spec:
@@ -96,10 +96,15 @@ manifests should match snapshot:
                 vendor: aspecta
             - alert: CNPGOperatorReconciliationErrors
               annotations:
-                description: CNPG operator has reconciliation errors
+                description: CNPG operator has reconciliation errors in controller {{ $labels.controller }}
                 summary: CNPG reconciliation errors detected
               expr: |
-                increase(controller_runtime_reconcile_errors_total{job="apc-cnpg-operator/cnpg-operator"}[15m]) > 0
+                increase(controller_runtime_reconcile_errors_total{job="apc-cnpg-operator/cnpg-operator", controller!="backup"}[15m]) > 0
+                or
+                (
+                  increase(controller_runtime_reconcile_errors_total{job="apc-cnpg-operator/cnpg-operator", controller="backup"}[15m])
+                  - increase(controller_runtime_terminal_reconcile_errors_total{job="apc-cnpg-operator/cnpg-operator", controller="backup"}[15m])
+                ) > 0
               for: 5m
               labels:
                 severity: warning
