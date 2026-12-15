@@ -8,7 +8,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard
     rules:
       - apiGroups:
@@ -85,7 +85,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard
     roleRef:
       apiGroup: rbac.authorization.k8s.io
@@ -104,7 +104,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard
       namespace: apc-operators-guard
     spec:
@@ -118,13 +118,13 @@ manifests should match snapshot:
       template:
         metadata:
           annotations:
-            checksum/policy: b4f238cb1a93d35e70b71d5779135f94c7997b93410b523b87d79da27425b2cb
+            checksum/policy: 2b30a5551190cef7c55e3c8f5f8568464d5167e39477c47f50602c386334534c
           labels:
             app.kubernetes.io/instance: operators-guard
             app.kubernetes.io/managed-by: Helm
             app.kubernetes.io/name: operators-guard
             app.kubernetes.io/version: 0.14.0
-            helm.sh/chart: operators-guard-0.11.1
+            helm.sh/chart: operators-guard-0.12.0
         spec:
           containers:
             - args:
@@ -221,7 +221,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard
       namespace: apc-operators-guard
     spec:
@@ -1025,7 +1025,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard-allow-proxy
       namespace: apc-operators-guard
     spec:
@@ -1048,7 +1048,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard-packagemanifests
       namespace: openshift-marketplace
     rules:
@@ -1073,7 +1073,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard-packagemanifests
       namespace: openshift-marketplace
     roleRef:
@@ -1117,7 +1117,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard-policy
       namespace: apc-operators-guard
   9: |
@@ -1129,83 +1129,32 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard-rules
       namespace: apc-operators-guard
     spec:
       groups:
         - name: operators-guard.rules
           rules:
-            - alert: OperatorsGuardUnsupportedNow
+            - alert: OperatorsGuardOperatorOutdated
               annotations:
-                description: '{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }} is not supported on the current OCP minor (evidence: {{ $labels.evidence }}).'
+                description: '{{ $labels.package }} in namespace {{ $labels.exported_namespace }} on cluster {{ $labels.cluster }}: {{ if eq $value 6.0 }}not supported on the running OCP minor{{ else if eq $value 5.0 }}blocks the upgrade to the target OCP{{ else if eq $value 4.0 }}vendor support of the installed version has ended{{ else if eq $value 3.0 }}below policy.minVersions{{ else if eq $value 2.0 }}OperatorPolicy versions[] lacks the channel head or the pending CSV{{ else }}behind its channel{{ end }}.'
                 owner: '{{ $labels.owner }}'
-                summary: Operator is not supported on the running OpenShift version
-              expr: operator_upgrade_readiness{namespace="apc-operators-guard", scope="current", status="BLOCKER"} == 1
+                summary: Operator version needs an update
+              expr: |-
+                max by (namespace, cluster, exported_namespace, package, owner) (
+                  6 * (operator_upgrade_readiness{namespace="apc-operators-guard", scope="current", status="BLOCKER"} == 1)
+                  or 5 * (operator_upgrade_readiness{namespace="apc-operators-guard", scope="target", status="BLOCKER"} == 1)
+                  or 4 * (operator_drift_status{namespace="apc-operators-guard", status="SUPPORT-ENDED"} == 1)
+                  or 3 * (operator_below_min_version{namespace="apc-operators-guard"} == 1)
+                  or 2 * (operator_pin_stale{namespace="apc-operators-guard"} == 1)
+                  or 1 * (operator_drift_status{namespace="apc-operators-guard", status="BEHIND"} == 1)
+                )
               for: 1h
-              labels:
-                owner: '{{ $labels.owner }}'
-                severity: critical
-                team: platform
-                vendor: aspecta
-            - alert: OperatorsGuardUpgradeBlocker
-              annotations:
-                description: '{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }} blocks upgrade to OCP {{ $labels.target_ocp }} (evidence: {{ $labels.evidence }}).'
-                owner: '{{ $labels.owner }}'
-                summary: Operator blocks the OpenShift upgrade
-              expr: operator_upgrade_readiness{namespace="apc-operators-guard", scope="target", status="BLOCKER"} == 1
-              for: 1h
+              keep_firing_for: 10800s
               labels:
                 owner: '{{ $labels.owner }}'
                 severity: warning
-                team: platform
-                vendor: aspecta
-            - alert: OperatorsGuardSupportEnded
-              annotations:
-                description: '{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }}: vendor support of this version line has ended.'
-                owner: '{{ $labels.owner }}'
-                summary: Vendor support of the installed operator version has ended
-              expr: operator_drift_status{namespace="apc-operators-guard", status="SUPPORT-ENDED"} == 1
-              for: 24h
-              labels:
-                owner: '{{ $labels.owner }}'
-                severity: warning
-                team: platform
-                vendor: aspecta
-            - alert: OperatorsGuardBelowMinVersion
-              annotations:
-                description: '{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }} is below policy.minVersions.'
-                owner: '{{ $labels.owner }}'
-                summary: Installed operator is below the version the platform requires
-              expr: operator_below_min_version{namespace="apc-operators-guard"} == 1
-              for: 1h
-              labels:
-                owner: '{{ $labels.owner }}'
-                severity: warning
-                team: platform
-                vendor: aspecta
-            - alert: OperatorsGuardPinStale
-              annotations:
-                description: The OperatorPolicy of {{ $labels.package }} on cluster {{ $labels.cluster }} (installed {{ $labels.installed }}) lacks the channel head or the pending InstallPlan CSV in versions[].
-                owner: '{{ $labels.owner }}'
-                summary: OperatorPolicy versions[] does not cover the newest catalog version
-              expr: operator_pin_stale{namespace="apc-operators-guard"} == 1
-              for: 7d
-              labels:
-                owner: '{{ $labels.owner }}'
-                severity: info
-                team: platform
-                vendor: aspecta
-            - alert: OperatorsGuardVersionBehind
-              annotations:
-                description: '{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }} is behind its channel.'
-                owner: '{{ $labels.owner }}'
-                summary: Newer operator version has been available for longer than policy.drift.maxDaysBehind
-              expr: operator_drift_status{namespace="apc-operators-guard", status="BEHIND"} == 1
-              for: 7d
-              labels:
-                owner: '{{ $labels.owner }}'
-                severity: info
                 team: platform
                 vendor: aspecta
             - alert: OperatorsGuardPredictionMismatch
@@ -1304,7 +1253,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard
       namespace: apc-operators-guard
     spec:
@@ -1325,7 +1274,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard
       namespace: apc-operators-guard
   12: |
@@ -1337,7 +1286,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: operators-guard
         app.kubernetes.io/version: 0.14.0
-        helm.sh/chart: operators-guard-0.11.1
+        helm.sh/chart: operators-guard-0.12.0
       name: operators-guard
       namespace: apc-operators-guard
     spec:

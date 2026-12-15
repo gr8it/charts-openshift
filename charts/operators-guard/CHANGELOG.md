@@ -5,6 +5,13 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-15
+
+- Replace `OperatorsGuardUnsupportedNow`, `OperatorsGuardUpgradeBlocker`, `OperatorsGuardSupportEnded`, `OperatorsGuardBelowMinVersion`,
+  `OperatorsGuardPinStale` and `OperatorsGuardVersionBehind` with one warning alert `OperatorsGuardOperatorOutdated` (`for: 1h`) per operator.
+  It stays firing while any cause holds, names the worst cause in its description and keeps firing for three collect intervals,
+  at least 3 h, after the last cause clears. No alert of the chart is critical.
+
 ## [0.11.1] - 2026-11-25
 
 - Remove explanatory comments from the rendered Deployment, ClusterRole, Role and PrometheusRule; the rationale is in the README.
