@@ -35,7 +35,7 @@ Usage: {{ include "apps-ck-kafka.topologySpreadConstraints" (list $ "brokers") }
 {{- define "apps-ck-kafka.topologySpreadConstraints" -}}
 {{- $root := index . 0 }}
 {{- $pool := index . 1 }}
-{{- range list $root.Values.kafka.rack.topologyKey "kubernetes.io/hostname" }}
+{{- range list $root.Values.kafka.rack.topologyKey "kubernetes.io/hostname" | uniq }}
 - maxSkew: 1
   topologyKey: {{ . }}
   whenUnsatisfiable: DoNotSchedule
