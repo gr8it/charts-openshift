@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `veleroVolumeSnapshotClasses`: Kyverno `MutatingPolicy` labels the listed VolumeSnapshotClasses with `velero.io/csi-volumesnapshot-class=true` (existing and newly created ones)
+- `values.schema.json` validating `veleroVolumeSnapshotClasses`
+
+### Changed
+
+- bump `apc-global-overrides` to 2.0.1
 
 ## [2.0.0] - 2026-11-19
 

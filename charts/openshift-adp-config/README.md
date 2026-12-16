@@ -9,7 +9,7 @@ Helm chart that prepares OpenShift Application Data Protection (OADP) for applic
 - optional ServiceMonitor resources for Velero metrics
 - an optional Kyverno `MutatingPolicy` labelling VolumeSnapshotClasses for Velero CSI snapshots (`velero.io/csi-volumesnapshot-class=true`)
 
-Chart version 1.1.0 identifies OADP v1.5.8. The DPA uses nodeAgent with the kopia uploader.
+Chart version 2.1.0 identifies OADP v1.5.8. The DPA uses nodeAgent with the kopia uploader.
 
 ## Requirements
 
@@ -66,6 +66,9 @@ Chart version 1.1.0 identifies OADP v1.5.8. The DPA uses nodeAgent with the kopi
 | `kyverno.dpaPolicy.serviceAccounts`         | Service accounts granted access to manage the DPA                                                                                                                                                                                                           | `[kyverno-background-controller, kyverno-admission-controller]` |
 | `kyverno.dpaPolicy.rbac.create`             | Toggle creation of the helper Role/RoleBinding                                                                                                                                                                                                              | `true`                                                          |
 | `veleroVolumeSnapshotClasses`               | Existing VolumeSnapshotClasses (one per CSI driver) labelled `velero.io/csi-volumesnapshot-class=true` by a Kyverno `MutatingPolicy` (Kyverno >= 1.19); the Kyverno background controller gets `update` on just these classes via an aggregated ClusterRole | `[]`                                                            |
+
+> [!NOTE]
+> Removing a class from `veleroVolumeSnapshotClasses` does not remove its label. Velero expects one labelled class per CSI driver, so when switching classes remove the old label manually.
 
 > [!NOTE]
 > The Kyverno DPA policy consumes this configuration. If Kyverno is disabled you must manage the DPA manifest outside of this chart. The policy is namespace-scoped, so it automatically watches the `openshift-service-ca.crt` ConfigMap in the target namespace without additional selectors.
