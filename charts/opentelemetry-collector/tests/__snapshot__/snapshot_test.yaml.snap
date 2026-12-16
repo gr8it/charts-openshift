@@ -39,7 +39,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: opentelemetry-collector
         app.kubernetes.io/version: v0.144.0-3
-        helm.sh/chart: opentelemetry-collector-2.0.0
+        helm.sh/chart: opentelemetry-collector-2.0.1
       name: opentelemetry-collector-tempostack-traces-write
   3: |
     apiVersion: rbac.authorization.k8s.io/v1
@@ -50,7 +50,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: opentelemetry-collector
         app.kubernetes.io/version: v0.144.0-3
-        helm.sh/chart: opentelemetry-collector-2.0.0
+        helm.sh/chart: opentelemetry-collector-2.0.1
         rbac.authorization.k8s.io/apc-opentelemetry-collector-apc-observability-cluster-role: "true"
       name: opentelemetry-collector-tempostack-writer-application
     rules:
@@ -71,7 +71,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: opentelemetry-collector
         app.kubernetes.io/version: v0.144.0-3
-        helm.sh/chart: opentelemetry-collector-2.0.0
+        helm.sh/chart: opentelemetry-collector-2.0.1
       name: opentelemetry-collector
     rules:
       - apiGroups:
@@ -111,7 +111,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: opentelemetry-collector
         app.kubernetes.io/version: v0.144.0-3
-        helm.sh/chart: opentelemetry-collector-2.0.0
+        helm.sh/chart: opentelemetry-collector-2.0.1
       name: opentelemetry-collector-cluster-logging-write
     roleRef:
       apiGroup: rbac.authorization.k8s.io
@@ -130,7 +130,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: opentelemetry-collector
         app.kubernetes.io/version: v0.144.0-3
-        helm.sh/chart: opentelemetry-collector-2.0.0
+        helm.sh/chart: opentelemetry-collector-2.0.1
       name: opentelemetry-collector-cluster-monitoring-view
     roleRef:
       apiGroup: rbac.authorization.k8s.io
@@ -149,7 +149,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: opentelemetry-collector
         app.kubernetes.io/version: v0.144.0-3
-        helm.sh/chart: opentelemetry-collector-2.0.0
+        helm.sh/chart: opentelemetry-collector-2.0.1
       name: opentelemetry-collector
     roleRef:
       apiGroup: rbac.authorization.k8s.io
@@ -168,7 +168,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: opentelemetry-collector
         app.kubernetes.io/version: v0.144.0-3
-        helm.sh/chart: opentelemetry-collector-2.0.0
+        helm.sh/chart: opentelemetry-collector-2.0.1
       name: opentelemetry-collector-tempostack-traces-write
     roleRef:
       apiGroup: rbac.authorization.k8s.io
@@ -191,6 +191,8 @@ manifests should match snapshot:
       name: opentelemetry-collector-cleanup-tenants
     spec:
       evaluation:
+        background:
+          enabled: false
         mutateExisting:
           enabled: true
       matchConditions:
@@ -247,6 +249,8 @@ manifests should match snapshot:
       name: opentelemetry-collector-sync-tenants
     spec:
       evaluation:
+        background:
+          enabled: false
         mutateExisting:
           enabled: true
       matchConstraints:
@@ -311,7 +315,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: opentelemetry-collector
         app.kubernetes.io/version: v0.144.0-3
-        helm.sh/chart: opentelemetry-collector-2.0.0
+        helm.sh/chart: opentelemetry-collector-2.0.1
       name: opentelemetry-collector
       namespace: NAMESPACE
     spec:
@@ -438,6 +442,6 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: opentelemetry-collector
         app.kubernetes.io/version: v0.144.0-3
-        helm.sh/chart: opentelemetry-collector-2.0.0
+        helm.sh/chart: opentelemetry-collector-2.0.1
       name: opentelemetry-collector-deployment
       namespace: NAMESPACE
