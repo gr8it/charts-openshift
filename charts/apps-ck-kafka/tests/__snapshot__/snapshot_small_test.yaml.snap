@@ -7,7 +7,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-brokers
       namespace: kafka
     spec:
@@ -196,7 +196,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-metrics
       namespace: kafka
   3: |
@@ -207,7 +207,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-oauth-proxy
       namespace: kafka
     spec:
@@ -257,7 +257,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: app-producer
       namespace: kafka
     spec:
@@ -290,7 +290,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: app-consumer
       namespace: kafka
     spec:
@@ -316,7 +316,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: analytics-consumer
       namespace: kafka
     spec:
@@ -342,7 +342,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: admin
       namespace: kafka
     spec:
@@ -368,7 +368,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-oauth-proxy-cookie-secret
       namespace: kafka
     spec:
@@ -390,7 +390,7 @@ manifests should match snapshot:
               app.kubernetes.io/instance: kafka
               app.kubernetes.io/managed-by: Helm
               app.kubernetes.io/name: kafka
-              helm.sh/chart: apps-ck-kafka-2.0.0
+              helm.sh/chart: apps-ck-kafka-2.1.0
           type: Opaque
   9: |
     apiVersion: policies.kyverno.io/v1
@@ -400,7 +400,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-kuser-sync
     spec:
       evaluation:
@@ -460,7 +460,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka
       namespace: kafka
     spec:
@@ -548,7 +548,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
         strimzi.io/cluster: kafka
       name: kafka-brokers
       namespace: kafka
@@ -571,6 +571,25 @@ manifests should match snapshot:
             kraftMetadata: shared
             size: 10Gi
             type: persistent-claim
+      template:
+        pod:
+          topologySpreadConstraints:
+            - labelSelector:
+                matchLabels:
+                  strimzi.io/cluster: kafka
+                  strimzi.io/pool-name: kafka-brokers
+              maxSkew: 1
+              nodeTaintsPolicy: Honor
+              topologyKey: topology.kubernetes.io/zone
+              whenUnsatisfiable: DoNotSchedule
+            - labelSelector:
+                matchLabels:
+                  strimzi.io/cluster: kafka
+                  strimzi.io/pool-name: kafka-brokers
+              maxSkew: 1
+              nodeTaintsPolicy: Honor
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
   12: |
     apiVersion: kafka.strimzi.io/v1beta2
     kind: KafkaNodePool
@@ -579,7 +598,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
         strimzi.io/cluster: kafka
       name: kafka-controllers
       namespace: kafka
@@ -602,6 +621,25 @@ manifests should match snapshot:
             kraftMetadata: shared
             size: 5Gi
             type: persistent-claim
+      template:
+        pod:
+          topologySpreadConstraints:
+            - labelSelector:
+                matchLabels:
+                  strimzi.io/cluster: kafka
+                  strimzi.io/pool-name: kafka-controllers
+              maxSkew: 1
+              nodeTaintsPolicy: Honor
+              topologyKey: topology.kubernetes.io/zone
+              whenUnsatisfiable: DoNotSchedule
+            - labelSelector:
+                matchLabels:
+                  strimzi.io/cluster: kafka
+                  strimzi.io/pool-name: kafka-controllers
+              maxSkew: 1
+              nodeTaintsPolicy: Honor
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
   13: |
     apiVersion: kafka.strimzi.io/v1beta2
     kind: KafkaTopic
@@ -610,7 +648,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
         strimzi.io/cluster: kafka
       name: events-v1
       namespace: kafka
@@ -630,7 +668,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
         strimzi.io/cluster: kafka
       name: app-producer
       namespace: kafka
@@ -680,7 +718,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
         strimzi.io/cluster: kafka
       name: app-consumer
       namespace: kafka
@@ -726,7 +764,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
         strimzi.io/cluster: kafka
       name: analytics-consumer
       namespace: kafka
@@ -772,7 +810,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
         strimzi.io/cluster: kafka
       name: admin
       namespace: kafka
@@ -795,7 +833,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
         strimzi.io/cluster: kafka
       name: apc-kafka-admin
       namespace: kafka
@@ -813,7 +851,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-pwd-gen
       namespace: kafka
     spec:
@@ -830,7 +868,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-oauth-proxy-cookie-secret
       namespace: kafka
     spec:
@@ -847,7 +885,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: app-producer
       namespace: kafka
     spec:
@@ -874,7 +912,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: app-consumer
       namespace: kafka
     spec:
@@ -901,7 +939,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: analytics-consumer
       namespace: kafka
     spec:
@@ -928,7 +966,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: admin
       namespace: kafka
     spec:
@@ -955,7 +993,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-oauth-service-account-access
       namespace: kafka
     rules:
@@ -975,7 +1013,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-oauth-service-account-access
       namespace: kafka
     roleRef:
@@ -993,7 +1031,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-kafka-ui
       namespace: kafka
     spec:
@@ -1015,7 +1053,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-brokers
       namespace: openshift-adp
     spec:
@@ -1036,7 +1074,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-oauth-proxy
       namespace: kafka
     spec:
@@ -1058,6 +1096,6 @@ manifests should match snapshot:
         app.kubernetes.io/instance: kafka
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kafka
-        helm.sh/chart: apps-ck-kafka-2.0.0
+        helm.sh/chart: apps-ck-kafka-2.1.0
       name: kafka-oauth-proxy
       namespace: kafka
