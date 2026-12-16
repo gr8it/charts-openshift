@@ -5,6 +5,14 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-09
+
+### Changed
+
+- **Breaking:** requires Kyverno >= 1.19, Argo CD sync trigger `ClusterPolicy` migrated to CEL, mutating the existing Application; it ignores the re-evaluation Kyverno runs on policy create/update, so deploying the policy does not trigger a sync
+
+_([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
+
 ## [1.0.4] - 2026-12-08
 
 ### Added

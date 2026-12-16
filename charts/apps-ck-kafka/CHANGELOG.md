@@ -5,6 +5,28 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-15
+
+_([SPEXAPC-33925](https://aspecta.atlassian.net/browse/SPEXAPC-33925))_
+
+### Changed
+
+- bump `apc-global-overrides` from 1.5.0 to 2.0.1 (no rendered output change)
+- raise `kubeVersion` to `>=1.32.0-0` (OpenShift 4.19)
+
+### Added
+
+- topology spread constraints on broker and controller node pools: pods of each pool are spread evenly across zones (`kafka.rack.topologyKey`) and nodes, `whenUnsatisfiable: DoNotSchedule`, `nodeTaintsPolicy: Honor` (nodes with taints the pod does not tolerate, e.g. cordoned ones, are left out of the skew calculation; PDBs still apply)
+
+## [2.0.0] - 2026-11-19
+
+### Changed
+
+- **Breaking:** requires Kyverno >= 1.19, `<namespace>-kuser-sync` `ClusterPolicy` migrated to CEL, name kept so existing user Secrets are adopted; Secrets in namespaces removed from `appNs` are now deleted
+- `<namespace>-kuser-sync` keeps the generated resources when the policy is deleted (`orphanDownstreamOnPolicyDelete`), same as the pre-2.0.0 `ClusterPolicy`, so rolling back to the `ClusterPolicy` does not delete them
+
+_([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_
+
 ## [1.4.1] - 2026-11-23
 
 _([SPEXAPC-32527](https://aspecta.atlassian.net/browse/SPEXAPC-32527))_

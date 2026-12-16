@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "alertmanagerConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vault"],
+      "properties": {
+        "vault": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "property"],
+          "properties": {
+            "key": { "type": "string", "minLength": 1 },
+            "property": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" }
+      }
+    },
+    "metricsAllowlists": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "configMaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "namespace", "dataKey", "names"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "namespace": { "type": "string", "minLength": 1 },
+              "dataKey": {
+                "type": "string",
+                "enum": ["metrics_list.yaml", "uwl_metrics_list.yaml"]
+              },
+              "hubOnly": { "type": "boolean" },
+              "spokeOnly": { "type": "boolean" },
+              "names": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            },
+            "not": {
+              "properties": {
+                "hubOnly": { "const": true },
+                "spokeOnly": { "const": true }
+              },
+              "required": ["hubOnly", "spokeOnly"]
+            }
+          }
+        }
+      }
+    },
+    "retentionConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blockDuration",
+        "deleteDelay",
+        "retentionInLocal",
+        "retentionResolutionRaw",
+        "retentionResolution5m",
+        "retentionResolution1h"
+      ],
+      "properties": {
+        "blockDuration": { "$ref": "#/definitions/duration" },
+        "deleteDelay": { "$ref": "#/definitions/duration" },
+        "retentionInLocal": { "$ref": "#/definitions/duration" },
+        "retentionResolutionRaw": { "$ref": "#/definitions/duration" },
+        "retentionResolution5m": { "$ref": "#/definitions/duration" },
+        "retentionResolution1h": { "$ref": "#/definitions/duration" }
+      }
+    },
+    "global": { "type": "object" },
+    "apc-global-overrides": { "type": "object" }
+  },
+  "definitions": {
+    "duration": { "type": "string", "pattern": "^[0-9]+(ms|s|m|h|d|w|y)$" }
+  }
+}
