@@ -5,6 +5,12 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-16
+
+### Changed
+
+- ODF `stable-4.19` / `v4.19.28-rhodf` → `stable-4.20` / `v4.20.24-rhodf`.
+
 ## [1.3.3] - 2026-12-01
 
 - `odf-operator.v4.19.26-rhodf` → `odf-operator.v4.19.28-rhodf` (current `stable-4.19` channel head); added to `versions`
