@@ -10,13 +10,34 @@ tests:
     template: templates/prometheusRule.yaml
     asserts:
       - equal:
-          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardUnsupportedNow")].labels.owner
+          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardOperatorOutdated")].labels.owner
           value: "{{ $labels.owner }}"
       - equal:
-          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardUnsupportedNow")].annotations.owner
+          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardOperatorOutdated")].annotations.owner
           value: "{{ $labels.owner }}"
       - notExists:
           path: spec.groups[0].rules[?(@.alert == "OperatorsGuardReadinessCollectStale")].labels.owner
+
+  - it: raises one warning alert per outdated operator
+    template: templates/prometheusRule.yaml
+    asserts:
+      - equal:
+          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardOperatorOutdated")].labels.severity
+          value: warning
+      - equal:
+          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardOperatorOutdated")].for
+          value: 1h
+      - equal:
+          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardOperatorOutdated")].keep_firing_for
+          value: 10800s
+      - matchRegex:
+          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardOperatorOutdated")].expr
+          pattern: '^max by \(namespace, cluster, exported_namespace, package, owner\) \('
+      - notMatchRegex:
+          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardOperatorOutdated")].expr
+          pattern: 'reason|installed'
+      - notExists:
+          path: spec.groups[0].rules[?(@.labels.severity == "critical")]
 
   - it: alerts before and after exception expiry
     template: templates/prometheusRule.yaml
@@ -345,6 +366,10 @@ tests:
         matchRegex:
           path: spec.groups[0].rules[?(@.alert == "OperatorsGuardReadinessCollectStale")].annotations.description
           pattern: 'more than 18 hours'
+      - template: templates/prometheusRule.yaml
+        equal:
+          path: spec.groups[0].rules[?(@.alert == "OperatorsGuardOperatorOutdated")].keep_firing_for
+          value: 64800s
       - template: templates/grafanaDashboard.yaml
         matchRegex:
           path: spec.json
