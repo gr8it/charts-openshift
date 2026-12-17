@@ -10,21 +10,18 @@ spec:
   groups:
   - name: operators-guard.rules
     rules:
-      - alert: OperatorsGuardUnsupportedNow
-        expr: operator_upgrade_readiness{namespace="{{ .Release.Namespace }}", scope="current", status="BLOCKER"} == 1
+      - alert: OperatorsGuardOperatorOutdated
+        expr: |-
+          max by (namespace, cluster, exported_namespace, package, owner) (
+            6 * (operator_upgrade_readiness{namespace="{{ .Release.Namespace }}", scope="current", status="BLOCKER"} == 1)
+            or 5 * (operator_upgrade_readiness{namespace="{{ .Release.Namespace }}", scope="target", status="BLOCKER"} == 1)
+            or 4 * (operator_drift_status{namespace="{{ .Release.Namespace }}", status="SUPPORT-ENDED"} == 1)
+            or 3 * (operator_below_min_version{namespace="{{ .Release.Namespace }}"} == 1)
+            or 2 * (operator_pin_stale{namespace="{{ .Release.Namespace }}"} == 1)
+            or 1 * (operator_drift_status{namespace="{{ .Release.Namespace }}", status="BEHIND"} == 1)
+          )
         for: 1h
-        labels:
-          severity: critical
-          vendor: aspecta
-          team: platform
-          owner: "{{`{{ $labels.owner }}`}}"
-        annotations:
-          owner: "{{`{{ $labels.owner }}`}}"
-          summary: "Operator is not supported on the running OpenShift version"
-          description: "{{`{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }} is not supported on the current OCP minor (evidence: {{ $labels.evidence }}).`}}"
-      - alert: OperatorsGuardUpgradeBlocker
-        expr: operator_upgrade_readiness{namespace="{{ .Release.Namespace }}", scope="target", status="BLOCKER"} == 1
-        for: 1h
+        keep_firing_for: {{ include "operators-guard.staleSeconds" . }}s
         labels:
           severity: warning
           vendor: aspecta
@@ -32,56 +29,8 @@ spec:
           owner: "{{`{{ $labels.owner }}`}}"
         annotations:
           owner: "{{`{{ $labels.owner }}`}}"
-          summary: "Operator blocks the OpenShift upgrade"
-          description: "{{`{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }} blocks upgrade to OCP {{ $labels.target_ocp }} (evidence: {{ $labels.evidence }}).`}}"
-      - alert: OperatorsGuardSupportEnded
-        expr: operator_drift_status{namespace="{{ .Release.Namespace }}", status="SUPPORT-ENDED"} == 1
-        for: 24h
-        labels:
-          severity: warning
-          vendor: aspecta
-          team: platform
-          owner: "{{`{{ $labels.owner }}`}}"
-        annotations:
-          owner: "{{`{{ $labels.owner }}`}}"
-          summary: "Vendor support of the installed operator version has ended"
-          description: "{{`{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }}: vendor support of this version line has ended.`}}"
-      - alert: OperatorsGuardBelowMinVersion
-        expr: operator_below_min_version{namespace="{{ .Release.Namespace }}"} == 1
-        for: 1h
-        labels:
-          severity: warning
-          vendor: aspecta
-          team: platform
-          owner: "{{`{{ $labels.owner }}`}}"
-        annotations:
-          owner: "{{`{{ $labels.owner }}`}}"
-          summary: "Installed operator is below the version the platform requires"
-          description: "{{`{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }} is below policy.minVersions.`}}"
-      - alert: OperatorsGuardPinStale
-        expr: operator_pin_stale{namespace="{{ .Release.Namespace }}"} == 1
-        for: 7d
-        labels:
-          severity: info
-          vendor: aspecta
-          team: platform
-          owner: "{{`{{ $labels.owner }}`}}"
-        annotations:
-          owner: "{{`{{ $labels.owner }}`}}"
-          summary: "OperatorPolicy versions[] does not cover the newest catalog version"
-          description: "{{`The OperatorPolicy of {{ $labels.package }} on cluster {{ $labels.cluster }} (installed {{ $labels.installed }}) lacks the channel head or the pending InstallPlan CSV in versions[].`}}"
-      - alert: OperatorsGuardVersionBehind
-        expr: operator_drift_status{namespace="{{ .Release.Namespace }}", status="BEHIND"} == 1
-        for: 7d
-        labels:
-          severity: info
-          vendor: aspecta
-          team: platform
-          owner: "{{`{{ $labels.owner }}`}}"
-        annotations:
-          owner: "{{`{{ $labels.owner }}`}}"
-          summary: "Newer operator version has been available for longer than policy.drift.maxDaysBehind"
-          description: "{{`{{ $labels.package }} {{ $labels.installed }} on cluster {{ $labels.cluster }} is behind its channel.`}}"
+          summary: "Operator version needs an update"
+          description: "{{`{{ $labels.package }} in namespace {{ $labels.exported_namespace }} on cluster {{ $labels.cluster }}: {{ if eq $value 6.0 }}not supported on the running OCP minor{{ else if eq $value 5.0 }}blocks the upgrade to the target OCP{{ else if eq $value 4.0 }}vendor support of the installed version has ended{{ else if eq $value 3.0 }}below policy.minVersions{{ else if eq $value 2.0 }}OperatorPolicy versions[] lacks the channel head or the pending CSV{{ else }}behind its channel{{ end }}.`}}"
       - alert: OperatorsGuardPredictionMismatch
         expr: operator_prediction_mismatch{namespace="{{ .Release.Namespace }}"} == 1
         for: 1h
