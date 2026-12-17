@@ -5,6 +5,15 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-16
+
+### Fixed
+
+- disable background (reports) scan of the `<stack>-tempo-sync-tenants` `MutatingPolicy`, it applied the TempoStack mutation to the Namespace and fired the `KyvernoPolicyResultsError` alert. Tenant sync is not affected
+- disable background (reports) scan of the `<stack>-tempo-cleanup-tenants` `MutatingPolicy` as well, it has nothing to report for a policy triggered by DELETE. Tenant cleanup is not affected
+
+_([SPEXAPC-36146](https://aspecta.atlassian.net/browse/SPEXAPC-36146))_
+
 ## [2.0.0] - 2026-11-19
 
 ### Changed
