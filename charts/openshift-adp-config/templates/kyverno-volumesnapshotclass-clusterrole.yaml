@@ -1,0 +1,27 @@
+{{- if and .Values.kyverno.enabled .Values.veleroVolumeSnapshotClasses }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kyverno:background-controller:{{ include "openshift-adp-config.fullname" . }}-velero-snapclass
+  labels:
+    rbac.kyverno.io/aggregate-to-background-controller: "true"
+    {{- include "openshift-adp-config.labels" . | nindent 4 }}
+rules:
+  - apiGroups:
+      - snapshot.storage.k8s.io
+    resources:
+      - volumesnapshotclasses
+    resourceNames:
+      {{- toYaml .Values.veleroVolumeSnapshotClasses | nindent 6 }}
+    verbs:
+      - get
+      - update
+      - patch
+  - apiGroups:
+      - snapshot.storage.k8s.io
+    resources:
+      - volumesnapshotclasses
+    verbs:
+      - list
+      - watch
+{{- end }}
