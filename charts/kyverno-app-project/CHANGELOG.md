@@ -5,6 +5,14 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-16
+
+### Fixed
+
+- disable background (reports) scan of the `app-project-namespace-metadata` and `app-project-service-metadata-existing` `MutatingPolicies`
+
+_([SPEXAPC-36146](https://aspecta.atlassian.net/browse/SPEXAPC-36146))_
+
 ## [2.0.0] - 2026-11-19
 
 ### Changed
