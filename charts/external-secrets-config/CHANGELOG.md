@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `app-project-eso-vault-cleanup` `DeletingPolicy` never deleted anything: Kyverno does not expand `apiVersions: ["*"]` when listing, the list returned 404 and only incremented `kyverno_deleting_controller_errors_total``
+- `app-project-eso-vault-cleanup` `DeletingPolicy` never deleted anything: Kyverno does not expand `apiVersions: ["*"]` when listing, the list returned 404 and only incremented `kyverno_deleting_controller_errors_total`
 
 _([SPEXAPC-36146](https://aspecta.atlassian.net/browse/SPEXAPC-36146))_
 
