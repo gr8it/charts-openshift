@@ -28,6 +28,16 @@ storageCluster:
         memory: 128Mi
   cephCluster: {}
 
+# Extra fstrim (ReclaimSpaceCronJob) for high-churn RBD PVCs. ODF already trims every
+# RBD PVC @weekly from the StorageClass, and since ODF 4.20 it overwrites per-PVC
+# schedule annotations, so a different schedule needs its own ReclaimSpaceCronJob.
+# Empty list = ODF default only.
+reclaimSpace:
+  schedule: "@weekly"
+  persistentVolumeClaims: []
+  # - namespace: open-cluster-management-observability
+  #   name: data-observability-thanos-compact-0
+
 machineConfig:
   enabled: false
   configMap:

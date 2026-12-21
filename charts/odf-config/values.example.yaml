@@ -48,6 +48,14 @@ storageCluster:
         memory: 20Gi
   cephCluster: {}
 
+reclaimSpace:
+  schedule: "@daily"
+  persistentVolumeClaims:
+    - namespace: open-cluster-management-observability
+      name: data-observability-thanos-compact-0
+    - namespace: openshift-monitoring
+      name: prometheus-pvc-prometheus-k8s-0
+
 machineConfig:
   enabled: true
   configMap:

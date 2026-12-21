@@ -1,0 +1,19 @@
+{{- range .Values.reclaimSpace.persistentVolumeClaims }}
+---
+apiVersion: csiaddons.openshift.io/v1alpha1
+kind: ReclaimSpaceCronJob
+metadata:
+  name: {{ .name }}-reclaimspace
+  namespace: {{ .namespace }}
+spec:
+  schedule: {{ $.Values.reclaimSpace.schedule | quote }}
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  successfulJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backOffLimit: 6
+      retryDeadlineSeconds: 600
+      target:
+        persistentVolumeClaim: {{ .name }}
+{{- end }}

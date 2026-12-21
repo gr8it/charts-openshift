@@ -82,6 +82,41 @@
         "cephCluster"
       ]
     },
+    "reclaimSpace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schedule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "persistentVolumeClaims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "namespace": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "namespace",
+              "name"
+            ]
+          }
+        }
+      },
+      "required": [
+        "schedule",
+        "persistentVolumeClaims"
+      ]
+    },
     "machineConfig": {
       "type": "object",
       "additionalProperties": false,

@@ -212,3 +212,57 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: does not render a ReclaimSpaceCronJob by default (ODF StorageClass schedule only)
+    template: templates/reclaimspacecronjob.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders a ReclaimSpaceCronJob per listed PVC in the PVC namespace with the configured schedule
+    template: templates/reclaimspacecronjob.yaml
+    set:
+      reclaimSpace:
+        schedule: "@daily"
+        persistentVolumeClaims:
+          - namespace: open-cluster-management-observability
+            name: data-observability-thanos-compact-0
+          - namespace: openshift-monitoring
+            name: prometheus-pvc-prometheus-k8s-0
+    asserts:
+      - hasDocuments:
+          count: 2
+      - isKind:
+          of: ReclaimSpaceCronJob
+      - equal:
+          path: metadata.name
+          value: data-observability-thanos-compact-0-reclaimspace
+        documentIndex: 0
+      - equal:
+          path: metadata.namespace
+          value: open-cluster-management-observability
+        documentIndex: 0
+      - equal:
+          path: spec.jobTemplate.spec.target.persistentVolumeClaim
+          value: data-observability-thanos-compact-0
+        documentIndex: 0
+      - equal:
+          path: metadata.namespace
+          value: openshift-monitoring
+        documentIndex: 1
+      - equal:
+          path: spec.schedule
+          value: "@daily"
+      - equal:
+          path: spec.concurrencyPolicy
+          value: Forbid
+
+  - it: rejects a PVC entry without namespace
+    template: templates/reclaimspacecronjob.yaml
+    set:
+      reclaimSpace:
+        schedule: "@daily"
+        persistentVolumeClaims:
+          - name: data-observability-thanos-compact-0
+    asserts:
+      - failedTemplate: {}
