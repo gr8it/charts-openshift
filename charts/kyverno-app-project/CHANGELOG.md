@@ -5,6 +5,14 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-21
+
+### Fixed
+
+- `app-project-vault-groups-cleanup` `DeletingPolicy` never deleted anything: Kyverno does not expand `apiVersions: ["*"]` when listing, the list returned 404 and only incremented `kyverno_deleting_controller_errors_total`
+
+_([SPEXAPC-36146](https://aspecta.atlassian.net/browse/SPEXAPC-36146))_
+
 ## [2.0.1] - 2026-12-16
 
 ### Fixed
