@@ -5,6 +5,12 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-21
+
+### Changed
+
+- Tempo Operator `stable` v0.22.0-5 → v0.22.0-7
+
 ## [1.3.0] - 2026-11-20
 
 ### Changed
