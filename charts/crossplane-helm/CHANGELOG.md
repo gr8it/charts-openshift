@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md)._
 
+## [2.6.1] - 2026-12-22
+
+### Changed
+
+- Raise Crossplane core CPU limit from `250m` to `1` (`values.yaml`, `values-sno.yaml`)
+
+
 ## [2.6.0] - 2026-11-10
 
 _([SPEXAPC-26333](https://aspecta.atlassian.net/browse/SPEXAPC-26333))_
