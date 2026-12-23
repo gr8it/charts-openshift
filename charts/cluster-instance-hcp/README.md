@@ -75,7 +75,12 @@ The release-check Job provides the upgrade gate. To upgrade, first set `releaseI
 
 ### Velero backup
 
-When `backup.enabled` is true, creates a Velero Schedule and resource-policy ConfigMap in the `openshift-adp` namespace. The schedule backs up the HostedCluster's namespace and its related `<clusterName>-<clusterName>` and `klusterlet-<clusterName>` namespaces. The resource policy skips selected bootstrap kubeconfig Secrets. Velero/OADP must be installed.
+When `backup.enabled` is true, creates a Velero Schedule in the `openshift-adp` namespace. The schedule backs up the HostedCluster's namespace and its related `<clusterName>-<clusterName>` and `klusterlet-<clusterName>` namespaces. Velero/OADP and Kyverno must be installed.
+
+The ACM import / klusterlet hub kubeconfig Secrets (`bootstrap-hub-kubeconfig`, `hub-kubeconfig-secret`, `<clusterName>-import`) in those namespaces are excluded from the backup, so a restored cluster re-imports with fresh credentials. Velero resource policies before Velero 1.19 (OADP 1.5 ships Velero 1.16) can only filter volumes, not objects by name, so a Kyverno `MutatingPolicy` (`velero-exclude-secrets-<clusterName>`) labels these Secrets with `velero.io/exclude-from-backup: "true"`, both on admission and for Secrets that already exist.
+
+> [!NOTE]
+> Once OADP ships Velero 1.19+, replace the Kyverno policy with [fine-grained backup filters](https://velero.io/docs/v1.19/fine-grained-backup-filters/): a resource-policy ConfigMap referenced by the Schedule's `resourcePolicy`, allowing all Secrets (`names: ["*"]`) but listing the ones above in `excludedNames` within `namespacedFilterPolicies`, plus a `kinds: ["*"]` catch-all so other kinds are still backed up.
 
 ### Hosted Control Plane etcd backup
 

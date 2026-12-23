@@ -16,9 +16,6 @@ spec:
       - {{ printf "klusterlet-%s" (include "cluster-instance-hcp.clusterName" .) | quote }}
     includedNamespaceScopedResources:
       - '*'
-    resourcePolicy:
-      kind: configmap
-      name: {{ printf "velero-resource-policy-%s" (include "cluster-instance-hcp.clusterName" .) }}
     excludedNamespaceScopedResources:
       - events
       - events.events.k8s.io

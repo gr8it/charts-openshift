@@ -1,6 +1,16 @@
 All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.24] - 2026-12-23
+
+### Fixed
+
+- Fix Velero backups failing with `FailedValidation`: remove the resource-policy ConfigMap (and the Schedule's `resourcePolicy` reference), its `policies` format is not supported by Velero.
+
+### Added
+
+- Exclude the ACM import and klusterlet hub kubeconfig Secrets from Velero backups using a Kyverno `MutatingPolicy` that sets the `velero.io/exclude-from-backup` label.
+
 ## [2.0.23] - 2026-11-25
 
 ### Changed

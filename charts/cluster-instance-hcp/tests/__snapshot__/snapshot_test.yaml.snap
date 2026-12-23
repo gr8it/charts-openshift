@@ -7,7 +7,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: kube-apiserver-cert
       namespace: example01
     spec:
@@ -33,7 +33,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: oauth-idp-ca-bundle
       namespace: example01
   3: |
@@ -63,7 +63,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: kubeletconfig-worker
       namespace: example01
   4: |
@@ -94,7 +94,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: machineconfig-chrony
       namespace: example01
   5: |
@@ -124,7 +124,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: machineconfig-logind
       namespace: example01
   6: |
@@ -154,7 +154,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: machineconfig-mirror-registries
       namespace: example01
   7: |
@@ -170,7 +170,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: registry-ca-bundle
       namespace: example01
   8: |
@@ -186,36 +186,10 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: user-ca-bundle
       namespace: example01
   9: |
-    apiVersion: v1
-    data:
-      policies.yaml: |
-        version: v1
-        policies:
-          - name: exclude-specific-secrets
-            action: skip
-            target:
-              - groupResource: secrets
-                names:
-                  - bootstrap-hub-kubeconfig
-                  - hub-kubeconfig-secret
-                  - "example01-import"
-                namespaces:
-                  - "klusterlet-example01"
-                  - "example01-example01"
-    kind: ConfigMap
-    metadata:
-      labels:
-        app.kubernetes.io/instance: cluster-instance-hcp
-        app.kubernetes.io/managed-by: Helm
-        app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
-      name: velero-resource-policy-example01
-      namespace: openshift-adp
-  10: |
     apiVersion: batch/v1
     kind: CronJob
     metadata:
@@ -224,8 +198,8 @@ manifests should match snapshot:
         app.kubernetes.io/instance: etcd-hcp-backup-example01
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: etcd-hcp-backup
-        app.kubernetes.io/version: 2.0.23
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        app.kubernetes.io/version: 2.0.24
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: etcd-hcp-backup-example01
       namespace: example01-example01
     spec:
@@ -238,8 +212,8 @@ manifests should match snapshot:
             app.kubernetes.io/instance: etcd-hcp-backup-example01
             app.kubernetes.io/managed-by: Helm
             app.kubernetes.io/name: etcd-hcp-backup
-            app.kubernetes.io/version: 2.0.23
-            helm.sh/chart: cluster-instance-hcp-2.0.23
+            app.kubernetes.io/version: 2.0.24
+            helm.sh/chart: cluster-instance-hcp-2.0.24
         spec:
           template:
             metadata:
@@ -248,8 +222,8 @@ manifests should match snapshot:
                 app.kubernetes.io/instance: etcd-hcp-backup-example01
                 app.kubernetes.io/managed-by: Helm
                 app.kubernetes.io/name: etcd-hcp-backup
-                app.kubernetes.io/version: 2.0.23
-                helm.sh/chart: cluster-instance-hcp-2.0.23
+                app.kubernetes.io/version: 2.0.24
+                helm.sh/chart: cluster-instance-hcp-2.0.24
             spec:
               containers:
                 - command:
@@ -405,7 +379,7 @@ manifests should match snapshot:
       schedule: 10 * * * *
       successfulJobsHistoryLimit: 7
       suspend: false
-  11: |
+  10: |
     apiVersion: objectbucket.io/v1alpha1
     kind: ObjectBucketClaim
     metadata:
@@ -417,14 +391,14 @@ manifests should match snapshot:
         app.kubernetes.io/instance: etcd-hcp-backup-example01
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: etcd-hcp-backup
-        app.kubernetes.io/version: 2.0.23
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        app.kubernetes.io/version: 2.0.24
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: etcd-hcp-example01-backup
       namespace: example01-example01
     spec:
       bucketName: etcd-hcp-example01-backup
       storageClassName: ocs-storagecluster-ceph-rgw
-  12: |
+  11: |
     apiVersion: monitoring.coreos.com/v1
     kind: PrometheusRule
     metadata:
@@ -433,7 +407,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: etcd-hcp-backup-example01-rules
       namespace: example01-example01
     spec:
@@ -458,7 +432,7 @@ manifests should match snapshot:
                 severity: critical
                 team: platform
                 vendor: aspecta
-  13: |
+  12: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: Role
     metadata:
@@ -467,8 +441,8 @@ manifests should match snapshot:
         app.kubernetes.io/instance: etcd-hcp-backup-example01
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: etcd-hcp-backup
-        app.kubernetes.io/version: 2.0.23
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        app.kubernetes.io/version: 2.0.24
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: etcd-hcp-backup-example01
       namespace: example01-example01
     rules:
@@ -510,7 +484,7 @@ manifests should match snapshot:
           - statefulsets
         verbs:
           - get
-  14: |
+  13: |
     apiVersion: rbac.authorization.k8s.io/v1
     kind: RoleBinding
     metadata:
@@ -519,8 +493,8 @@ manifests should match snapshot:
         app.kubernetes.io/instance: etcd-hcp-backup-example01
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: etcd-hcp-backup
-        app.kubernetes.io/version: 2.0.23
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        app.kubernetes.io/version: 2.0.24
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: etcd-hcp-backup-example01
       namespace: example01-example01
     roleRef:
@@ -531,7 +505,7 @@ manifests should match snapshot:
       - kind: ServiceAccount
         name: etcd-hcp-backup-example01
         namespace: example01-example01
-  15: |
+  14: |
     apiVersion: v1
     data:
       env.compress: "false"
@@ -756,11 +730,11 @@ manifests should match snapshot:
         app.kubernetes.io/instance: etcd-hcp-backup-example01
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: etcd-hcp-backup
-        app.kubernetes.io/version: 2.0.23
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        app.kubernetes.io/version: 2.0.24
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: etcd-hcp-backup-example01-scripts
       namespace: example01-example01
-  16: |
+  15: |
     apiVersion: v1
     kind: ServiceAccount
     metadata:
@@ -769,11 +743,11 @@ manifests should match snapshot:
         app.kubernetes.io/instance: etcd-hcp-backup-example01
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: etcd-hcp-backup
-        app.kubernetes.io/version: 2.0.23
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        app.kubernetes.io/version: 2.0.24
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: etcd-hcp-backup-example01
       namespace: example01-example01
-  17: |
+  16: |
     apiVersion: external-secrets.io/v1beta1
     kind: ExternalSecret
     metadata:
@@ -781,7 +755,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: bastion-ldap-bind-secret
       namespace: example01
     spec:
@@ -798,7 +772,7 @@ manifests should match snapshot:
         creationPolicy: Orphan
         deletionPolicy: Retain
         name: bastion-ldap-bind-secret
-  18: |
+  17: |
     apiVersion: external-secrets.io/v1beta1
     kind: ExternalSecret
     metadata:
@@ -806,7 +780,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: ad-ldap-bind-secret
       namespace: example01
     spec:
@@ -823,7 +797,7 @@ manifests should match snapshot:
         creationPolicy: Orphan
         deletionPolicy: Retain
         name: ad-ldap-bind-secret
-  19: |
+  18: |
     apiVersion: external-secrets.io/v1beta1
     kind: ExternalSecret
     metadata:
@@ -831,7 +805,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: entra-id-client-secret
       namespace: example01
     spec:
@@ -848,7 +822,7 @@ manifests should match snapshot:
         creationPolicy: Orphan
         deletionPolicy: Retain
         name: entra-id-client-secret
-  20: |
+  19: |
     apiVersion: external-secrets.io/v1beta1
     kind: ExternalSecret
     metadata:
@@ -856,7 +830,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: pullsecret-cluster-example01
       namespace: example01
     spec:
@@ -876,7 +850,7 @@ manifests should match snapshot:
           data:
             .dockerconfigjson: '{{ .pullsecret | toString }}'
           type: kubernetes.io/dockerconfigjson
-  21: |
+  20: |
     apiVersion: hypershift.openshift.io/v1beta1
     kind: HostedCluster
     metadata:
@@ -889,7 +863,7 @@ manifests should match snapshot:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
         cluster.open-cluster-management.io/clusterset: default
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: example01
       namespace: example01
     spec:
@@ -1062,7 +1036,7 @@ manifests should match snapshot:
         - effect: NoSchedule
           key: node-role.kubernetes.io/master
           operator: Exists
-  22: |
+  21: |
     apiVersion: agent.open-cluster-management.io/v1
     kind: KlusterletAddonConfig
     metadata:
@@ -1070,7 +1044,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: example01
       namespace: example01
     spec:
@@ -1087,7 +1061,7 @@ manifests should match snapshot:
         enabled: true
       searchCollector:
         enabled: true
-  23: |
+  22: |
     apiVersion: cluster.open-cluster-management.io/v1
     kind: ManagedCluster
     metadata:
@@ -1102,12 +1076,62 @@ manifests should match snapshot:
         app.kubernetes.io/name: cluster-instance-hcp
         cloud: BareMetal
         cluster.open-cluster-management.io/clusterset: default
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
         name: example01
         vendor: OpenShift
       name: example01
     spec:
       hubAcceptsClient: true
+  23: |
+    apiVersion: policies.kyverno.io/v1
+    kind: MutatingPolicy
+    metadata:
+      labels:
+        app.kubernetes.io/instance: cluster-instance-hcp
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: cluster-instance-hcp
+        helm.sh/chart: cluster-instance-hcp-2.0.24
+      name: velero-exclude-secrets-example01
+    spec:
+      evaluation:
+        admission:
+          enabled: true
+        background:
+          enabled: false
+        mutateExisting:
+          enabled: true
+      matchConstraints:
+        namespaceSelector:
+          matchExpressions:
+            - key: kubernetes.io/metadata.name
+              operator: In
+              values:
+                - example01
+                - example01-example01
+                - klusterlet-example01
+        resourceRules:
+          - apiGroups:
+              - ""
+            apiVersions:
+              - v1
+            operations:
+              - CREATE
+              - UPDATE
+            resourceNames:
+              - bootstrap-hub-kubeconfig
+              - hub-kubeconfig-secret
+              - example01-import
+            resources:
+              - secrets
+      mutations:
+        - applyConfiguration:
+            expression: |-
+              Object{
+                metadata: Object.metadata{
+                  labels: {"velero.io/exclude-from-backup": "true"}
+                }
+              }
+          patchType: ApplyConfiguration
   24: |
     apiVersion: batch/v1
     kind: Job
@@ -1120,7 +1144,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: nodepool-release-check-example01
       namespace: example01
     spec:
@@ -1131,7 +1155,7 @@ manifests should match snapshot:
             app.kubernetes.io/instance: cluster-instance-hcp
             app.kubernetes.io/managed-by: Helm
             app.kubernetes.io/name: cluster-instance-hcp
-            helm.sh/chart: cluster-instance-hcp-2.0.23
+            helm.sh/chart: cluster-instance-hcp-2.0.24
         spec:
           containers:
             - args:
@@ -1230,7 +1254,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: nodepool-release-check-example01
       namespace: example01
     rules:
@@ -1262,7 +1286,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: nodepool-release-check-example01
       namespace: example01
     roleRef:
@@ -1285,7 +1309,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: nodepool-release-check-example01
       namespace: example01
   28: |
@@ -1298,7 +1322,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: nodepool-example01-1
       namespace: example01
     spec:
@@ -1331,7 +1355,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: sshkey-cluster-example01
       namespace: example01
     stringData:
@@ -1346,7 +1370,7 @@ manifests should match snapshot:
         app.kubernetes.io/instance: cluster-instance-hcp
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: cluster-instance-hcp
-        helm.sh/chart: cluster-instance-hcp-2.0.23
+        helm.sh/chart: cluster-instance-hcp-2.0.24
       name: example01
       namespace: openshift-adp
     spec:
@@ -1364,8 +1388,5 @@ manifests should match snapshot:
           - example01
           - example01-example01
           - klusterlet-example01
-        resourcePolicy:
-          kind: configmap
-          name: velero-resource-policy-example01
         snapshotMoveData: false
         ttl: 336h0m0s
