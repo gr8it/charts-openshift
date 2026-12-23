@@ -43,12 +43,8 @@ tests:
       - equal:
           path: spec.template.ttl
           value: 168h0m0s
-      - equal:
-          path: spec.template.resourcePolicy.kind
-          value: configmap
-      - equal:
-          path: spec.template.resourcePolicy.name
-          value: velero-resource-policy-mycluster
+      - notExists:
+          path: spec.template.resourcePolicy
       - contains:
           path: spec.template.includedNamespaces
           content: mycluster-mycluster

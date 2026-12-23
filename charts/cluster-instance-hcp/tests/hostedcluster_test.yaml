@@ -40,6 +40,30 @@ tests:
           path: metadata.annotations["hypershift.openshift.io/force-upgrade-to"]
           value: quay.io/openshift-release-dev/ocp-release:4.18.41-multi
 
+  - it: should accept a 31 character clusterName
+    set:
+      clusterName: abcdefghijklmnopqrstuvwxyz01234
+      services:
+        oauthPort: 30102
+        konnectivityPort: 30103
+        ignitionPort: 30104
+        oidcPort: 30101
+    asserts:
+      - equal:
+          path: metadata.name
+          value: abcdefghijklmnopqrstuvwxyz01234
+
+  - it: should reject a clusterName longer than 31 characters
+    set:
+      clusterName: abcdefghijklmnopqrstuvwxyz012345
+      services:
+        oauthPort: 30102
+        konnectivityPort: 30103
+        ignitionPort: 30104
+        oidcPort: 30101
+    asserts:
+      - failedTemplate: {}
+
   - it: should set force-upgrade-to to the configured releaseImage
     set:
       clusterName: mycluster
