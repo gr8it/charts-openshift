@@ -3,14 +3,19 @@ The format is based on [Common Changelog](https://common-changelog.org/), and th
 
 ## [2.0.24] - 2026-12-23
 
-### Fixed
-
-- Fix Velero backups failing with `FailedValidation`: remove the resource-policy ConfigMap (and the Schedule's `resourcePolicy` reference), its `policies` format is not supported by Velero.
-
 ### Added
 
 - Declare `kubeVersion: ">=1.32.0-0"` (OpenShift 4.19+).
 - Exclude the ACM import and klusterlet hub kubeconfig Secrets from Velero backups using a Kyverno `MutatingPolicy` that sets the `velero.io/exclude-from-backup` label.
+- Limit `clusterName` to 31 characters in the values schema, as the Hosted Control Plane namespace `<clusterName>-<clusterName>` must not exceed 63 characters.
+
+### Removed
+
+- Remove the Velero resource-policy ConfigMap and the Schedule's `resourcePolicy` reference; its `policies` format is not supported by Velero.
+
+### Fixed
+
+- Fix Velero backups failing with `FailedValidation`.
 
 ## [2.0.23] - 2026-11-25
 
