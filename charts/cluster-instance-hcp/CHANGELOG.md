@@ -9,6 +9,7 @@ The format is based on [Common Changelog](https://common-changelog.org/), and th
 
 ### Added
 
+- Declare `kubeVersion: ">=1.32.0-0"` (OpenShift 4.19+).
 - Exclude the ACM import and klusterlet hub kubeconfig Secrets from Velero backups using a Kyverno `MutatingPolicy` that sets the `velero.io/exclude-from-backup` label.
 
 ## [2.0.23] - 2026-11-25
