@@ -7,15 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.2] - 2026-12-28
 
+_(SPEXAPC-34977)_
+
 ### Changed
 
 - exempt namespaces bamoe-licensing, netobserv and xca from the NetworkPolicy check in the apc-ocp4-cis profile
+- exempt SCCs ceph-csi-op-scc, restricted-v3, nested-container and insights-runtime-extractor-scc from the allowed capabilities check
+- set kubeVersion to >=1.32.0-0 (OpenShift 4.19)
 
 ### Fixed
 
 - replace rule ocp4-kubelet-configure-tls-cipher-suites-ingresscontroller, no longer available in Compliance Operator 1.10.1, with ocp4-ingress-controller-tls-cipher-suites
 - remove unrestricted-apc-gitlab-runner from the SCC exemption rationale, it was never part of the exemption regex
 - correct the etcd encryption rationale in the apc-ocp4-cis profile, encryption is not enabled
+- remove unsupported scanSettingBinding.profiles value from README
 
 ## [1.0.1] - 2025-01-22
 

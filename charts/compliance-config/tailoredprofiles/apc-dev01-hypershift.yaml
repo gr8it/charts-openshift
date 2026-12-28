@@ -10,8 +10,9 @@ setValues:
     value: dev01
   - name: ocp4-var-sccs-with-allowed-capabilities-regex
     rationale: |
-      Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi
-    value: "^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi)$"
+      Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi, ceph-csi-op-scc (Ceph CSI driver, same privileges as rook-ceph-csi).
+      Also exempt the SCCs shipped with OpenShift and allowed by the default of this variable: restricted-v3, nested-container, insights-runtime-extractor-scc
+    value: "^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi|ceph-csi-op-scc|restricted-v3|nested-container|insights-runtime-extractor-scc)$"
 disableRules:
   - name: ocp4-api-server-audit-log-maxbackup
     rationale: >

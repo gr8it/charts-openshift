@@ -13,6 +13,7 @@ The namespace `openshift-compliance` is managed by ArgoCD through `managedNamesp
 ## TailoredProfiles Structure
 
 TailoredProfiles are stored as individual YAML files in the `tailoredprofiles/` directory:
+
 - `apc-ocp4-cis.yaml` – Custom CIS profile for APC hub cluster
 - `apc-dev01-hypershift.yaml` – Profile for dev01 HyperShift spoke clusters
 - `apc-test01-hypershift.yaml` – Profile for test01 HyperShift spoke clusters
@@ -29,13 +30,13 @@ scanSetting:
 
 scanSettingBinding:
   name: cis-compliance
-  profiles:
-    - name: ocp4-cis-node  # Base CIS profile for node scanning
 ```
+
+The bound profiles are defined by the chart and cannot be changed through values.
 
 ## Usage
 
-- Install `compliance-operator` chart first to ensure the operator exists.
+- Install `compliance-operator` chart first to ensure the operator exists. On hub clusters, the TailoredProfiles are verified with operator v1.10.1.
 - Install `compliance-config` in the same namespace.
   - On hub clusters, TailoredProfiles automatically render via `clusterIsHub` detection from `apc-global-overrides`.
   - On spoke clusters, only ScanSetting and ScanSettingBinding render (no TailoredProfiles).

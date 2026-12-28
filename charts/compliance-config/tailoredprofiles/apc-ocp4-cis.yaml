@@ -12,8 +12,9 @@ setValues:
     value: "^(assisted-installer|cert-manager|cert-manager-operator|cert-utils-operator|default-broker|dev-broker|dev01|dev01-dev01|etcd-backup|group-sync-operator|hive|hypershift|infrastructure-dev01|infrastructure-prod01|infrastructure-test01|klusterlet-dev01|klusterlet-prod01|klusterlet-test01|local-cluster|metallb-system|multicluster-engine|open-cluster-management|open-cluster-management-agent|open-cluster-management-agent-addon|open-cluster-management-global-set|open-cluster-management-hub|open-cluster-management-observability|open-cluster-management-policies|prod-broker|prod01|prod01-prod01|prometheus-pushgateway|quay|rhacs-operator|stackrox|test-broker|test01|test01-test01|veeam|vm-templates|apc-kyverno|bamoe-licensing|netobserv|xca)$"
   - name: ocp4-var-sccs-with-allowed-capabilities-regex
     rationale: |
-      Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi
-    value: "^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi)$"
+      Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi, ceph-csi-op-scc (Ceph CSI driver, same privileges as rook-ceph-csi).
+      Also exempt the SCCs shipped with OpenShift and allowed by the default of this variable: restricted-v3, nested-container, insights-runtime-extractor-scc
+    value: "^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi|ceph-csi-op-scc|restricted-v3|nested-container|insights-runtime-extractor-scc)$"
 disableRules:
   - name: ocp4-audit-log-forwarding-enabled
     rationale: >
