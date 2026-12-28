@@ -9,7 +9,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.1
+        helm.sh/chart: compliance-config-1.0.2
       name: cis-scan-settings
       namespace: openshift-compliance
     rawResultStorage:
@@ -39,7 +39,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.1
+        helm.sh/chart: compliance-config-1.0.2
       name: cis-compliance
       namespace: openshift-compliance
     profiles:
@@ -71,7 +71,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.1
+        helm.sh/chart: compliance-config-1.0.2
       name: apc-dev01-hypershift
       namespace: openshift-compliance
     spec:
@@ -92,7 +92,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         - name: ocp4-audit-profile-set
           rationale: |
             The audit log policy is not configured to use WriteRequestBodies due to resource constraints. Enabling this setting would significantly increase the volume of audit logs, leading to higher CPU, memory, and storage consumption on the API server.
-        - name: ocp4-kubelet-configure-tls-cipher-suites-ingresscontroller
+        - name: ocp4-ingress-controller-tls-cipher-suites
           rationale: |
             The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
         - name: ocp4-ocp-api-server-audit-log-maxbackup
@@ -129,7 +129,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.1
+        helm.sh/chart: compliance-config-1.0.2
       name: apc-ocp4-cis
       namespace: openshift-compliance
     spec:
@@ -141,7 +141,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         - name: ocp4-audit-profile-set
           rationale: |
             The audit log policy is not configured to use WriteRequestBodies due to resource constraints. Enabling this setting would significantly increase the volume of audit logs, leading to higher CPU, memory, and storage consumption on the API server.
-        - name: ocp4-kubelet-configure-tls-cipher-suites-ingresscontroller
+        - name: ocp4-ingress-controller-tls-cipher-suites
           rationale: |
             The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
         - name: ocp4-api-server-encryption-provider-cipher
@@ -157,8 +157,8 @@ manifests should match snapshot with hub cluster (multiple profiles):
       setValues:
         - name: ocp4-var-network-policies-namespaces-exempt-regex
           rationale: |
-            These namespaces are used for OpenShift platform components, infrastructure, HyperShift control planes, and cluster management tooling. NetworkPolicy requirements are either handled differently or not applicable for these system-managed projects.
-          value: ^(assisted-installer|cert-manager|cert-manager-operator|cert-utils-operator|default-broker|dev-broker|dev01|dev01-dev01|etcd-backup|group-sync-operator|hive|hypershift|infrastructure-dev01|infrastructure-prod01|infrastructure-test01|klusterlet-dev01|klusterlet-prod01|klusterlet-test01|local-cluster|metallb-system|multicluster-engine|open-cluster-management|open-cluster-management-agent|open-cluster-management-agent-addon|open-cluster-management-global-set|open-cluster-management-hub|open-cluster-management-observability|open-cluster-management-policies|prod-broker|prod01|prod01-prod01|prometheus-pushgateway|quay|rhacs-operator|stackrox|test-broker|test01|test01-test01|veeam|vm-templates|apc-kyverno)$
+            These namespaces are used for OpenShift platform components, infrastructure, HyperShift control planes, and cluster management tooling. NetworkPolicy requirements are either handled differently or not applicable for these system-managed projects. Additionally exempted: netobserv (Network Observability platform component), xca (hosts the XCA virtual machine) and bamoe-licensing (collects BAMOE licensing information from annotated services across the cluster).
+          value: ^(assisted-installer|cert-manager|cert-manager-operator|cert-utils-operator|default-broker|dev-broker|dev01|dev01-dev01|etcd-backup|group-sync-operator|hive|hypershift|infrastructure-dev01|infrastructure-prod01|infrastructure-test01|klusterlet-dev01|klusterlet-prod01|klusterlet-test01|local-cluster|metallb-system|multicluster-engine|open-cluster-management|open-cluster-management-agent|open-cluster-management-agent-addon|open-cluster-management-global-set|open-cluster-management-hub|open-cluster-management-observability|open-cluster-management-policies|prod-broker|prod01|prod01-prod01|prometheus-pushgateway|quay|rhacs-operator|stackrox|test-broker|test01|test01-test01|veeam|vm-templates|apc-kyverno|bamoe-licensing|netobserv|xca)$
         - name: ocp4-var-sccs-with-allowed-capabilities-regex
           rationale: |
             Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi, unrestricted-apc-gitlab-runner
@@ -173,7 +173,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.1
+        helm.sh/chart: compliance-config-1.0.2
       name: apc-prod01-hypershift
       namespace: openshift-compliance
     spec:
@@ -194,7 +194,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         - name: ocp4-audit-profile-set
           rationale: |
             The audit log policy is not configured to use WriteRequestBodies due to resource constraints. Enabling this setting would significantly increase the volume of audit logs, leading to higher CPU, memory, and storage consumption on the API server.
-        - name: ocp4-kubelet-configure-tls-cipher-suites-ingresscontroller
+        - name: ocp4-ingress-controller-tls-cipher-suites
           rationale: |
             The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
         - name: ocp4-ocp-api-server-audit-log-maxbackup
@@ -231,7 +231,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.1
+        helm.sh/chart: compliance-config-1.0.2
       name: apc-test01-hypershift
       namespace: openshift-compliance
     spec:
@@ -252,7 +252,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         - name: ocp4-audit-profile-set
           rationale: |
             The audit log policy is not configured to use WriteRequestBodies due to resource constraints. Enabling this setting would significantly increase the volume of audit logs, leading to higher CPU, memory, and storage consumption on the API server.
-        - name: ocp4-kubelet-configure-tls-cipher-suites-ingresscontroller
+        - name: ocp4-ingress-controller-tls-cipher-suites
           rationale: |
             The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
         - name: ocp4-ocp-api-server-audit-log-maxbackup

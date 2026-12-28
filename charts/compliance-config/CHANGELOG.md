@@ -5,6 +5,16 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-28
+
+### Changed
+
+- exempt namespaces bamoe-licensing, netobserv and xca from the NetworkPolicy check in the apc-ocp4-cis profile
+
+### Fixed
+
+- replace rule ocp4-kubelet-configure-tls-cipher-suites-ingresscontroller, no longer available in Compliance Operator 1.10.1, with ocp4-ingress-controller-tls-cipher-suites
+
 ## [1.0.1] - 2025-01-22
 
 ## Changed

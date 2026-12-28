@@ -11,7 +11,7 @@ setValues:
   - name: ocp4-var-sccs-with-allowed-capabilities-regex
     rationale: |
       Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi, unrestricted-apc-gitlab-runner
-    value: '^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi)$'
+    value: "^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi)$"
 disableRules:
   - name: ocp4-api-server-audit-log-maxbackup
     rationale: >
@@ -28,7 +28,7 @@ disableRules:
   - name: ocp4-audit-profile-set
     rationale: >
       The audit log policy is not configured to use WriteRequestBodies due to resource constraints. Enabling this setting would significantly increase the volume of audit logs, leading to higher CPU, memory, and storage consumption on the API server.
-  - name: ocp4-kubelet-configure-tls-cipher-suites-ingresscontroller
+  - name: ocp4-ingress-controller-tls-cipher-suites
     rationale: >
       The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
   - name: ocp4-ocp-api-server-audit-log-maxbackup
