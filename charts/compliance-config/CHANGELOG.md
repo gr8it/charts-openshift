@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - replace rule ocp4-kubelet-configure-tls-cipher-suites-ingresscontroller, no longer available in Compliance Operator 1.10.1, with ocp4-ingress-controller-tls-cipher-suites
+- remove unrestricted-apc-gitlab-runner from the SCC exemption rationale, it was never part of the exemption regex
+- correct the etcd encryption rationale in the apc-ocp4-cis profile, encryption is not enabled
 
 ## [1.0.1] - 2025-01-22
 
