@@ -19,7 +19,7 @@ _(SPEXAPC-34977)_
 
 - replace rule ocp4-kubelet-configure-tls-cipher-suites-ingresscontroller, no longer available in Compliance Operator 1.10.1, with ocp4-ingress-controller-tls-cipher-suites
 - remove unrestricted-apc-gitlab-runner from the SCC exemption rationale, it was never part of the exemption regex
-- correct the etcd encryption rationale in the apc-ocp4-cis profile, encryption is not enabled
+- correct the etcd encryption rationale in all profiles and reference the documented exception
 - remove unsupported scanSettingBinding.profiles value from README
 
 ## [1.0.1] - 2025-01-22

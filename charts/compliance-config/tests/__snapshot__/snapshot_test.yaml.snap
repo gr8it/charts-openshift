@@ -85,7 +85,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
             This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
         - name: ocp4-api-server-encryption-provider-cipher
           rationale: |
-            ETCD encryption is not enabled due to a known limitation in the current OpenShift architecture: the etcd restore procedure is not fully supported when encryption is enabled in multi-node control plane clusters.
+            etcd encryption is not enabled, because etcd of a hosted control plane (HCP) cannot be safely restored when encryption is enabled. Documented exception, see Confluence page "Konfigurácia CIS profilov" (928383056).
         - name: ocp4-audit-log-forwarding-webhook
           rationale: |
             Forwarding of OpenShift API audit logs to an external system is not currently configured due to capacity limitations in the existing SIEM infrastructure.
@@ -147,7 +147,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
             The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
         - name: ocp4-api-server-encryption-provider-cipher
           rationale: |
-            etcd encryption at rest is not enabled. Enabling it requires a tested backup and restore procedure including the encryption keys. Accepted risk, to be reviewed.
+            etcd encryption at rest is not enabled. Enabling it requires a tested backup and restore procedure including the encryption keys. Documented exception, see Confluence page "Konfigurácia CIS profilov" (928383056).
         - name: ocp4-ocp-allowed-registries
           rationale: |
             A centralized mirror registry configuration is not used in the current setup.
@@ -189,7 +189,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
             This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
         - name: ocp4-api-server-encryption-provider-cipher
           rationale: |
-            ETCD encryption is not enabled due to a known limitation in the current OpenShift architecture: the etcd restore procedure is not fully supported when encryption is enabled in multi-node control plane clusters.
+            etcd encryption is not enabled, because etcd of a hosted control plane (HCP) cannot be safely restored when encryption is enabled. Documented exception, see Confluence page "Konfigurácia CIS profilov" (928383056).
         - name: ocp4-audit-log-forwarding-webhook
           rationale: |
             Forwarding of OpenShift API audit logs to an external system is not currently configured due to capacity limitations in the existing SIEM infrastructure.
@@ -248,7 +248,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
             This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
         - name: ocp4-api-server-encryption-provider-cipher
           rationale: |
-            ETCD encryption is not enabled due to a known limitation in the current OpenShift architecture: the etcd restore procedure is not fully supported when encryption is enabled in multi-node control plane clusters.
+            etcd encryption is not enabled, because etcd of a hosted control plane (HCP) cannot be safely restored when encryption is enabled. Documented exception, see Confluence page "Konfigurácia CIS profilov" (928383056).
         - name: ocp4-audit-log-forwarding-webhook
           rationale: |
             Forwarding of OpenShift API audit logs to an external system is not currently configured due to capacity limitations in the existing SIEM infrastructure.

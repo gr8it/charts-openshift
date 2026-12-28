@@ -22,7 +22,7 @@ disableRules:
       This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
   - name: ocp4-api-server-encryption-provider-cipher
     rationale: >
-      ETCD encryption is not enabled due to a known limitation in the current OpenShift architecture: the etcd restore procedure is not fully supported when encryption is enabled in multi-node control plane clusters.
+      etcd encryption is not enabled, because etcd of a hosted control plane (HCP) cannot be safely restored when encryption is enabled. Documented exception, see Confluence page "Konfigurácia CIS profilov" (928383056).
   - name: ocp4-audit-log-forwarding-webhook
     rationale: >
       Forwarding of OpenShift API audit logs to an external system is not currently configured due to capacity limitations in the existing SIEM infrastructure.
