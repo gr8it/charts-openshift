@@ -5,6 +5,19 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-28
+
+_(SPEXAPC-34977)_
+
+### Changed
+
+- **Breaking:** configure hosted (spoke) clusters using `hostedClusters` instead of profiles hardcoded for dev01, test01 and prod01. Hub clusters must set the value, otherwise the `apc-<cluster>-hypershift` profiles are removed
+- derive the hosted cluster namespaces exempted from the NetworkPolicy check in the apc-ocp4-cis profile from `hostedClusters`
+
+### Added
+
+- add values.schema.json
+
 ## [1.0.2] - 2026-12-28
 
 _(SPEXAPC-34977)_

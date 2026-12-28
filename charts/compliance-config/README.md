@@ -8,18 +8,26 @@ The namespace `openshift-compliance` is managed by ArgoCD through `managedNamesp
 
 1. **ScanSetting** – Configures storage, tolerations, and scheduling of CIS scans.
 2. **ScanSettingBinding** – Binds the ScanSetting to the built-in `ocp4-cis-node` profile.
-3. **TailoredProfiles** (hub only) – Rendered only on hub clusters (when `apc-global-overrides.clusterIsHub=true`) by loading individual profile files from the `tailoredprofiles/` directory.
+3. **TailoredProfiles** (hub only) – Rendered only on hub clusters (when `apc-global-overrides.clusterIsHub=true`):
+   - `apc-ocp4-cis` – custom CIS profile for the APC hub cluster
+   - `apc-<cluster>-hypershift` – profile for a HyperShift hosted (spoke) cluster, one for each item of `hostedClusters`
 
-## TailoredProfiles Structure
+## Hosted Clusters
 
-TailoredProfiles are stored as individual YAML files in the `tailoredprofiles/` directory:
+List the hosted clusters in the values of the hub cluster:
 
-- `apc-ocp4-cis.yaml` – Custom CIS profile for APC hub cluster
-- `apc-dev01-hypershift.yaml` – Profile for dev01 HyperShift spoke clusters
-- `apc-test01-hypershift.yaml` – Profile for test01 HyperShift spoke clusters
-- `apc-prod01-hypershift.yaml` – Profile for prod01 HyperShift spoke clusters
+```yaml
+hostedClusters:
+  - dev01
+  - test01
+```
 
-The template uses `.Files.Glob "tailoredprofiles/*.yaml"` to iterate over these files and render TailoredProfile resources with proper metadata.
+For each cluster, the chart:
+
+- renders the TailoredProfile `apc-<cluster>-hypershift` and adds it to the ScanSettingBinding
+- exempts the namespaces `<cluster>`, `<cluster>-<cluster>`, `infrastructure-<cluster>` and `klusterlet-<cluster>` from the NetworkPolicy check of the hub profile
+
+The HostedCluster must be in a namespace with the same name as the cluster. An empty list renders only the hub profile.
 
 ## Key Values
 
@@ -32,7 +40,7 @@ scanSettingBinding:
   name: cis-compliance
 ```
 
-The bound profiles are defined by the chart and cannot be changed through values.
+Except for the hosted cluster profiles, the bound profiles are defined by the chart and cannot be changed through values.
 
 ## Usage
 

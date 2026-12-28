@@ -9,7 +9,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.2
+        helm.sh/chart: compliance-config-2.0.0
       name: cis-scan-settings
       namespace: openshift-compliance
     rawResultStorage:
@@ -39,7 +39,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.2
+        helm.sh/chart: compliance-config-2.0.0
       name: cis-compliance
       namespace: openshift-compliance
     profiles:
@@ -54,10 +54,10 @@ manifests should match snapshot with hub cluster (multiple profiles):
         name: apc-dev01-hypershift
       - apiGroup: compliance.openshift.io/v1alpha1
         kind: TailoredProfile
-        name: apc-prod01-hypershift
+        name: apc-test01-hypershift
       - apiGroup: compliance.openshift.io/v1alpha1
         kind: TailoredProfile
-        name: apc-test01-hypershift
+        name: apc-prod01-hypershift
     settingsRef:
       apiGroup: compliance.openshift.io/v1alpha1
       kind: ScanSetting
@@ -71,7 +71,52 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.2
+        helm.sh/chart: compliance-config-2.0.0
+      name: apc-ocp4-cis
+      namespace: openshift-compliance
+    spec:
+      description: OCP4 CIS profile with selected rules excluded for APC environment.
+      disableRules:
+        - name: ocp4-audit-log-forwarding-enabled
+          rationale: |
+            Forwarding of OpenShift API audit logs to an external system is not currently configured due to capacity limitations in the existing SIEM infrastructure.
+        - name: ocp4-audit-profile-set
+          rationale: |
+            The audit log policy is not configured to use WriteRequestBodies due to resource constraints. Enabling this setting would significantly increase the volume of audit logs, leading to higher CPU, memory, and storage consumption on the API server.
+        - name: ocp4-ingress-controller-tls-cipher-suites
+          rationale: |
+            The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
+        - name: ocp4-api-server-encryption-provider-cipher
+          rationale: |
+            etcd encryption at rest is not enabled. Enabling it requires a tested backup and restore procedure including the encryption keys. Documented exception, see Confluence page "Konfigurácia CIS profilov" (928383056).
+        - name: ocp4-ocp-allowed-registries
+          rationale: |
+            A centralized mirror registry configuration is not used in the current setup.
+        - name: ocp4-ocp-allowed-registries-for-import
+          rationale: |
+            A centralized mirror registry is not used for image imports.
+      extends: ocp4-cis
+      setValues:
+        - name: ocp4-var-network-policies-namespaces-exempt-regex
+          rationale: |
+            These namespaces are used for OpenShift platform components, infrastructure, HyperShift control planes, and cluster management tooling. NetworkPolicy requirements are either handled differently or not applicable for these system-managed projects. Additionally exempted: netobserv (Network Observability platform component), xca (hosts the XCA virtual machine) and bamoe-licensing (collects BAMOE licensing information from annotated services across the cluster).
+          value: ^(assisted-installer|cert-manager|cert-manager-operator|cert-utils-operator|default-broker|dev-broker|etcd-backup|group-sync-operator|hive|hypershift|local-cluster|metallb-system|multicluster-engine|open-cluster-management|open-cluster-management-agent|open-cluster-management-agent-addon|open-cluster-management-global-set|open-cluster-management-hub|open-cluster-management-observability|open-cluster-management-policies|prod-broker|prometheus-pushgateway|quay|rhacs-operator|stackrox|test-broker|veeam|vm-templates|apc-kyverno|bamoe-licensing|netobserv|xca|dev01|dev01-dev01|infrastructure-dev01|klusterlet-dev01|test01|test01-test01|infrastructure-test01|klusterlet-test01|prod01|prod01-prod01|infrastructure-prod01|klusterlet-prod01)$
+        - name: ocp4-var-sccs-with-allowed-capabilities-regex
+          rationale: |
+            Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi, ceph-csi-op-scc (Ceph CSI driver, same privileges as rook-ceph-csi).
+            Also exempt the SCCs shipped with OpenShift and allowed by the default of this variable: restricted-v3, nested-container, insights-runtime-extractor-scc
+          value: ^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi|ceph-csi-op-scc|restricted-v3|nested-container|insights-runtime-extractor-scc)$
+      title: APC OCP4 CIS Custom Profile
+  4: |
+    apiVersion: compliance.openshift.io/v1alpha1
+    kind: TailoredProfile
+    metadata:
+      labels:
+        app.kubernetes.io/instance: compliance-config
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: compliance-config
+        app.kubernetes.io/version: "1.0"
+        helm.sh/chart: compliance-config-2.0.0
       name: apc-dev01-hypershift
       namespace: openshift-compliance
     spec:
@@ -121,51 +166,6 @@ manifests should match snapshot with hub cluster (multiple profiles):
             Also exempt the SCCs shipped with OpenShift and allowed by the default of this variable: restricted-v3, nested-container, insights-runtime-extractor-scc
           value: ^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi|ceph-csi-op-scc|restricted-v3|nested-container|insights-runtime-extractor-scc)$
       title: Management namespace profile
-  4: |
-    apiVersion: compliance.openshift.io/v1alpha1
-    kind: TailoredProfile
-    metadata:
-      labels:
-        app.kubernetes.io/instance: compliance-config
-        app.kubernetes.io/managed-by: Helm
-        app.kubernetes.io/name: compliance-config
-        app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.2
-      name: apc-ocp4-cis
-      namespace: openshift-compliance
-    spec:
-      description: OCP4 CIS profile with selected rules excluded for APC environment.
-      disableRules:
-        - name: ocp4-audit-log-forwarding-enabled
-          rationale: |
-            Forwarding of OpenShift API audit logs to an external system is not currently configured due to capacity limitations in the existing SIEM infrastructure.
-        - name: ocp4-audit-profile-set
-          rationale: |
-            The audit log policy is not configured to use WriteRequestBodies due to resource constraints. Enabling this setting would significantly increase the volume of audit logs, leading to higher CPU, memory, and storage consumption on the API server.
-        - name: ocp4-ingress-controller-tls-cipher-suites
-          rationale: |
-            The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
-        - name: ocp4-api-server-encryption-provider-cipher
-          rationale: |
-            etcd encryption at rest is not enabled. Enabling it requires a tested backup and restore procedure including the encryption keys. Documented exception, see Confluence page "Konfigurácia CIS profilov" (928383056).
-        - name: ocp4-ocp-allowed-registries
-          rationale: |
-            A centralized mirror registry configuration is not used in the current setup.
-        - name: ocp4-ocp-allowed-registries-for-import
-          rationale: |
-            A centralized mirror registry is not used for image imports.
-      extends: ocp4-cis
-      setValues:
-        - name: ocp4-var-network-policies-namespaces-exempt-regex
-          rationale: |
-            These namespaces are used for OpenShift platform components, infrastructure, HyperShift control planes, and cluster management tooling. NetworkPolicy requirements are either handled differently or not applicable for these system-managed projects. Additionally exempted: netobserv (Network Observability platform component), xca (hosts the XCA virtual machine) and bamoe-licensing (collects BAMOE licensing information from annotated services across the cluster).
-          value: ^(assisted-installer|cert-manager|cert-manager-operator|cert-utils-operator|default-broker|dev-broker|dev01|dev01-dev01|etcd-backup|group-sync-operator|hive|hypershift|infrastructure-dev01|infrastructure-prod01|infrastructure-test01|klusterlet-dev01|klusterlet-prod01|klusterlet-test01|local-cluster|metallb-system|multicluster-engine|open-cluster-management|open-cluster-management-agent|open-cluster-management-agent-addon|open-cluster-management-global-set|open-cluster-management-hub|open-cluster-management-observability|open-cluster-management-policies|prod-broker|prod01|prod01-prod01|prometheus-pushgateway|quay|rhacs-operator|stackrox|test-broker|test01|test01-test01|veeam|vm-templates|apc-kyverno|bamoe-licensing|netobserv|xca)$
-        - name: ocp4-var-sccs-with-allowed-capabilities-regex
-          rationale: |
-            Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi, ceph-csi-op-scc (Ceph CSI driver, same privileges as rook-ceph-csi).
-            Also exempt the SCCs shipped with OpenShift and allowed by the default of this variable: restricted-v3, nested-container, insights-runtime-extractor-scc
-          value: ^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi|ceph-csi-op-scc|restricted-v3|nested-container|insights-runtime-extractor-scc)$
-      title: APC OCP4 CIS Custom Profile
   5: |
     apiVersion: compliance.openshift.io/v1alpha1
     kind: TailoredProfile
@@ -175,66 +175,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.2
-      name: apc-prod01-hypershift
-      namespace: openshift-compliance
-    spec:
-      description: This profile is for scanning spoke clusters
-      disableRules:
-        - name: ocp4-api-server-audit-log-maxbackup
-          rationale: |
-            This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
-        - name: ocp4-api-server-audit-log-maxsize
-          rationale: |
-            This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
-        - name: ocp4-api-server-encryption-provider-cipher
-          rationale: |
-            etcd encryption is not enabled, because etcd of a hosted control plane (HCP) cannot be safely restored when encryption is enabled. Documented exception, see Confluence page "Konfigurácia CIS profilov" (928383056).
-        - name: ocp4-audit-log-forwarding-webhook
-          rationale: |
-            Forwarding of OpenShift API audit logs to an external system is not currently configured due to capacity limitations in the existing SIEM infrastructure.
-        - name: ocp4-audit-profile-set
-          rationale: |
-            The audit log policy is not configured to use WriteRequestBodies due to resource constraints. Enabling this setting would significantly increase the volume of audit logs, leading to higher CPU, memory, and storage consumption on the API server.
-        - name: ocp4-ingress-controller-tls-cipher-suites
-          rationale: |
-            The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
-        - name: ocp4-ocp-api-server-audit-log-maxbackup
-          rationale: |
-            This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
-        - name: ocp4-ocp-api-server-audit-log-maxsize
-          rationale: |
-            This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
-        - name: ocp4-ocp-allowed-registries
-          rationale: |
-            A centralized mirror registry configuration is not used in the current setup.
-        - name: ocp4-ocp-allowed-registries-for-import
-          rationale: |
-            A centralized mirror registry is not used for image imports.
-      extends: ocp4-cis
-      setValues:
-        - name: ocp4-hypershift-cluster
-          rationale: This value is used for HyperShift version detection
-          value: prod01
-        - name: ocp4-hypershift-namespace-prefix
-          rationale: This value is used for HyperShift control plane namespace detection
-          value: prod01
-        - name: ocp4-var-sccs-with-allowed-capabilities-regex
-          rationale: |
-            Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi, ceph-csi-op-scc (Ceph CSI driver, same privileges as rook-ceph-csi).
-            Also exempt the SCCs shipped with OpenShift and allowed by the default of this variable: restricted-v3, nested-container, insights-runtime-extractor-scc
-          value: ^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi|ceph-csi-op-scc|restricted-v3|nested-container|insights-runtime-extractor-scc)$
-      title: Management namespace profile
-  6: |
-    apiVersion: compliance.openshift.io/v1alpha1
-    kind: TailoredProfile
-    metadata:
-      labels:
-        app.kubernetes.io/instance: compliance-config
-        app.kubernetes.io/managed-by: Helm
-        app.kubernetes.io/name: compliance-config
-        app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-1.0.2
+        helm.sh/chart: compliance-config-2.0.0
       name: apc-test01-hypershift
       namespace: openshift-compliance
     spec:
@@ -278,6 +219,65 @@ manifests should match snapshot with hub cluster (multiple profiles):
         - name: ocp4-hypershift-namespace-prefix
           rationale: This value is used for HyperShift control plane namespace detection
           value: test01
+        - name: ocp4-var-sccs-with-allowed-capabilities-regex
+          rationale: |
+            Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi, ceph-csi-op-scc (Ceph CSI driver, same privileges as rook-ceph-csi).
+            Also exempt the SCCs shipped with OpenShift and allowed by the default of this variable: restricted-v3, nested-container, insights-runtime-extractor-scc
+          value: ^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi|ceph-csi-op-scc|restricted-v3|nested-container|insights-runtime-extractor-scc)$
+      title: Management namespace profile
+  6: |
+    apiVersion: compliance.openshift.io/v1alpha1
+    kind: TailoredProfile
+    metadata:
+      labels:
+        app.kubernetes.io/instance: compliance-config
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: compliance-config
+        app.kubernetes.io/version: "1.0"
+        helm.sh/chart: compliance-config-2.0.0
+      name: apc-prod01-hypershift
+      namespace: openshift-compliance
+    spec:
+      description: This profile is for scanning spoke clusters
+      disableRules:
+        - name: ocp4-api-server-audit-log-maxbackup
+          rationale: |
+            This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
+        - name: ocp4-api-server-audit-log-maxsize
+          rationale: |
+            This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
+        - name: ocp4-api-server-encryption-provider-cipher
+          rationale: |
+            etcd encryption is not enabled, because etcd of a hosted control plane (HCP) cannot be safely restored when encryption is enabled. Documented exception, see Confluence page "Konfigurácia CIS profilov" (928383056).
+        - name: ocp4-audit-log-forwarding-webhook
+          rationale: |
+            Forwarding of OpenShift API audit logs to an external system is not currently configured due to capacity limitations in the existing SIEM infrastructure.
+        - name: ocp4-audit-profile-set
+          rationale: |
+            The audit log policy is not configured to use WriteRequestBodies due to resource constraints. Enabling this setting would significantly increase the volume of audit logs, leading to higher CPU, memory, and storage consumption on the API server.
+        - name: ocp4-ingress-controller-tls-cipher-suites
+          rationale: |
+            The default TLS cipher suites used by the IngressController already meet the organization's security standards and compatibility requirements. Custom configuration is not required at this time.
+        - name: ocp4-ocp-api-server-audit-log-maxbackup
+          rationale: |
+            This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
+        - name: ocp4-ocp-api-server-audit-log-maxsize
+          rationale: |
+            This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
+        - name: ocp4-ocp-allowed-registries
+          rationale: |
+            A centralized mirror registry configuration is not used in the current setup.
+        - name: ocp4-ocp-allowed-registries-for-import
+          rationale: |
+            A centralized mirror registry is not used for image imports.
+      extends: ocp4-cis
+      setValues:
+        - name: ocp4-hypershift-cluster
+          rationale: This value is used for HyperShift version detection
+          value: prod01
+        - name: ocp4-hypershift-namespace-prefix
+          rationale: This value is used for HyperShift control plane namespace detection
+          value: prod01
         - name: ocp4-var-sccs-with-allowed-capabilities-regex
           rationale: |
             Exempt only the following custom SCCs from the "allowed-capabilities" check: kubevirt-controller, netobserv-ebpf-agent, noobaa-endpoint, rook-ceph, rook-ceph-csi, ceph-csi-op-scc (Ceph CSI driver, same privileges as rook-ceph-csi).

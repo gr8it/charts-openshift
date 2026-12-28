@@ -14,13 +14,10 @@ profiles:
   - name: apc-ocp4-cis
     kind: TailoredProfile
     apiGroup: compliance.openshift.io/v1alpha1
-  {{- range $path, $_ := .Files.Glob "tailoredprofiles/*.yaml" }}
-  {{- $profileName := $path | base | trimSuffix ".yaml" }}
-  {{- if ne $profileName "apc-ocp4-cis" }}
-  - name: {{ $profileName }}
+  {{- range .Values.hostedClusters }}
+  - name: apc-{{ . }}-hypershift
     kind: TailoredProfile
     apiGroup: compliance.openshift.io/v1alpha1
-  {{- end }}
   {{- end }}
   {{- end }}
 settingsRef:
