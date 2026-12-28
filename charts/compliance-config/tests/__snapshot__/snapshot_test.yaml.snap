@@ -9,7 +9,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-2.0.0
+        helm.sh/chart: compliance-config-2.0.1
       name: cis-scan-settings
       namespace: openshift-compliance
     rawResultStorage:
@@ -39,7 +39,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-2.0.0
+        helm.sh/chart: compliance-config-2.0.1
       name: cis-compliance
       namespace: openshift-compliance
     profiles:
@@ -71,7 +71,7 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-2.0.0
+        helm.sh/chart: compliance-config-2.0.1
       name: apc-ocp4-cis
       namespace: openshift-compliance
     spec:
@@ -116,12 +116,30 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-2.0.0
+        helm.sh/chart: compliance-config-2.0.1
       name: apc-dev01-hypershift
       namespace: openshift-compliance
     spec:
       description: This profile is for scanning spoke clusters
       disableRules:
+        - name: ocp4-etcd-cert-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_CERT_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-key-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_KEY_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-client-cert-auth
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_CLIENT_CERT_AUTH), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-peer-cert-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_CERT_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-peer-key-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_KEY_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-peer-client-cert-auth
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_CLIENT_CERT_AUTH), but the rule checks only the command line arguments.
         - name: ocp4-api-server-audit-log-maxbackup
           rationale: |
             This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
@@ -175,12 +193,30 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-2.0.0
+        helm.sh/chart: compliance-config-2.0.1
       name: apc-test01-hypershift
       namespace: openshift-compliance
     spec:
       description: This profile is for scanning spoke clusters
       disableRules:
+        - name: ocp4-etcd-cert-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_CERT_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-key-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_KEY_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-client-cert-auth
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_CLIENT_CERT_AUTH), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-peer-cert-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_CERT_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-peer-key-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_KEY_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-peer-client-cert-auth
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_CLIENT_CERT_AUTH), but the rule checks only the command line arguments.
         - name: ocp4-api-server-audit-log-maxbackup
           rationale: |
             This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.
@@ -234,12 +270,30 @@ manifests should match snapshot with hub cluster (multiple profiles):
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: compliance-config
         app.kubernetes.io/version: "1.0"
-        helm.sh/chart: compliance-config-2.0.0
+        helm.sh/chart: compliance-config-2.0.1
       name: apc-prod01-hypershift
       namespace: openshift-compliance
     spec:
       description: This profile is for scanning spoke clusters
       disableRules:
+        - name: ocp4-etcd-cert-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_CERT_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-key-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_KEY_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-client-cert-auth
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_CLIENT_CERT_AUTH), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-peer-cert-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_CERT_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-peer-key-file
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_KEY_FILE), but the rule checks only the command line arguments.
+        - name: ocp4-etcd-peer-client-cert-auth
+          rationale: |
+            False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_CLIENT_CERT_AUTH), but the rule checks only the command line arguments.
         - name: ocp4-api-server-audit-log-maxbackup
           rationale: |
             This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.

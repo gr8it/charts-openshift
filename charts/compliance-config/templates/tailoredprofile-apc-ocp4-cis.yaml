@@ -25,6 +25,14 @@ spec:
         Also exempt the SCCs shipped with OpenShift and allowed by the default of this variable: restricted-v3, nested-container, insights-runtime-extractor-scc
       value: "^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi|ceph-csi-op-scc|restricted-v3|nested-container|insights-runtime-extractor-scc)$"
   disableRules:
+    {{- if eq (include "apc-global-overrides.apiServerAuditProfile" .) "None" }}
+    - name: ocp4-audit-logging-enabled
+      rationale: >
+        API server audit logging is intentionally disabled in this environment (audit profile None).
+    - name: ocp4-openshift-api-server-audit-log-path
+      rationale: >
+        API server audit logging is intentionally disabled in this environment (audit profile None), so the audit log path is not relevant.
+    {{- end }}
     - name: ocp4-audit-log-forwarding-enabled
       rationale: >
         Forwarding of OpenShift API audit logs to an external system is not currently configured due to

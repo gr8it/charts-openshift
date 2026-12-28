@@ -1,0 +1,55 @@
+suite: Disabled rules
+templates:
+  - templates/tailoredprofile-apc-ocp4-cis.yaml
+  - templates/tailoredprofile-hypershift.yaml
+values:
+  - ../values.example.yaml
+release:
+  name: compliance-config
+  namespace: openshift-compliance
+
+tests:
+  - it: should check audit logging by default
+    asserts:
+      - notExists:
+          path: spec.disableRules[?(@.name == "ocp4-audit-logging-enabled")]
+      - notExists:
+          path: spec.disableRules[?(@.name == "ocp4-openshift-api-server-audit-log-path")]
+
+  - it: should disable audit logging rules in all profiles when the global audit profile is None
+    set:
+      global.apc.apiServerAuditProfile: None
+    asserts:
+      - exists:
+          path: spec.disableRules[?(@.name == "ocp4-audit-logging-enabled")]
+      - exists:
+          path: spec.disableRules[?(@.name == "ocp4-openshift-api-server-audit-log-path")]
+
+  - it: should disable audit logging rules in all profiles when the local audit profile is None
+    set:
+      apiServerAuditProfile: None
+    asserts:
+      - exists:
+          path: spec.disableRules[?(@.name == "ocp4-audit-logging-enabled")]
+      - exists:
+          path: spec.disableRules[?(@.name == "ocp4-openshift-api-server-audit-log-path")]
+
+  - it: should reject an invalid global audit profile
+    set:
+      global.apc.apiServerAuditProfile: none
+    asserts:
+      - failedTemplate:
+          errorPattern: /global/apc/apiServerAuditProfile
+
+  - it: should reject an invalid local audit profile
+    set:
+      apiServerAuditProfile: none
+    asserts:
+      - failedTemplate:
+          errorPattern: /apiServerAuditProfile
+
+  - it: should keep etcd certificate rules enabled on the hub
+    template: templates/tailoredprofile-apc-ocp4-cis.yaml
+    asserts:
+      - notExists:
+          path: spec.disableRules[?(@.name == "ocp4-etcd-cert-file")]

@@ -5,13 +5,27 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-28
+
+_(SPEXAPC-34977)_
+
+### Changed
+
+- disable the etcd certificate rules in the `apc-<cluster>-hypershift` profiles, they report false positives for hosted clusters since OpenShift 4.20
+- bump apc-global-overrides to 2.1.0
+- correct the 2.0.0 upgrade note, profiles of removed hosted clusters must be deleted manually
+
+### Added
+
+- disable the audit logging rules if `global.apc.apiServerAuditProfile` is None
+
 ## [2.0.0] - 2026-12-28
 
 _(SPEXAPC-34977)_
 
 ### Changed
 
-- **Breaking:** configure hosted (spoke) clusters using `hostedClusters` instead of profiles hardcoded for dev01, test01 and prod01. Hub clusters must set the value, otherwise the `apc-<cluster>-hypershift` profiles are removed
+- **Breaking:** configure hosted (spoke) clusters using `hostedClusters` instead of profiles hardcoded for dev01, test01 and prod01. Hub clusters must set the value, otherwise the hosted clusters are no longer scanned. Profiles of clusters not listed must be deleted manually
 - derive the hosted cluster namespaces exempted from the NetworkPolicy check in the apc-ocp4-cis profile from `hostedClusters`
 
 ### Added
