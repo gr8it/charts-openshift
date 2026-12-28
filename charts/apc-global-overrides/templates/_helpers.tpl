@@ -297,6 +297,13 @@ Create the proxyCIDRs and require it
 {{- end }}
 
 {{/*
+Create the apiServerAuditProfile
+*/}}
+{{- define "apc-global-overrides.apiServerAuditProfile" -}}
+{{- .Values.apiServerAuditProfile | default (((.Values.global).apc).apiServerAuditProfile) | default "Default" }}
+{{- end }}
+
+{{/*
 Create the ntpServers (list)
 */}}
 {{- define "apc-global-overrides.ntpServers" -}}

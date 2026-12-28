@@ -5,6 +5,15 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-28
+
+_(SPEXAPC-34977)_
+
+### Added
+
+- `apc-global-overrides.apiServerAuditProfile` helper
+- values.schema.json validating the global value `global.apc.apiServerAuditProfile`
+
 ## [2.0.1] - 2026-11-12
 
 ### Fixed

@@ -22,7 +22,8 @@ tests:
   - it: repo fields prefer local over global
     asserts:
       - equal: { path: data.repoURL, value: repoURL-local }
-      - equal: { path: data.repoTargetRevision, value: repoTargetRevision-local }
+      - equal:
+          { path: data.repoTargetRevision, value: repoTargetRevision-local }
 
   - it: environment fields prefer local over global
     asserts:
@@ -43,7 +44,8 @@ tests:
 
   - it: cluster API versions prefer local over global
     asserts:
-      - equal: { path: data.clusterKubeVersion, value: clusterKubeVersion-local }
+      - equal:
+          { path: data.clusterKubeVersion, value: clusterKubeVersion-local }
       - equal:
           path: data.clusterApiVersions
           value:
@@ -51,17 +53,41 @@ tests:
 
   - it: clusterServices and merged include global+local with local precedence; global key absent in non-merged
     asserts:
-      - equal: { path: data.clusterServices.local.url, value: clusterServicesLocalUrl-local }
-      - equal: { path: data.clusterServices.override.url, value: clusterServicesOverrideUrl-local }
+      - equal:
+          {
+            path: data.clusterServices.local.url,
+            value: clusterServicesLocalUrl-local,
+          }
+      - equal:
+          {
+            path: data.clusterServices.override.url,
+            value: clusterServicesOverrideUrl-local,
+          }
       - notExists: { path: data.clusterServices.global }
-      - equal: { path: data.clusterServicesMerged.global.url, value: clusterServicesGlobalUrl-global }
-      - equal: { path: data.clusterServicesMerged.local.url, value: clusterServicesLocalUrl-local }
-      - equal: { path: data.clusterServicesMerged.override.url, value: clusterServicesOverrideUrl-local }
+      - equal:
+          {
+            path: data.clusterServicesMerged.global.url,
+            value: clusterServicesGlobalUrl-global,
+          }
+      - equal:
+          {
+            path: data.clusterServicesMerged.local.url,
+            value: clusterServicesLocalUrl-local,
+          }
+      - equal:
+          {
+            path: data.clusterServicesMerged.override.url,
+            value: clusterServicesOverrideUrl-local,
+          }
 
   - it: booleans prefer local over global
     asserts:
       - equal: { path: data.clusterIsHub, value: false }
       - equal: { path: data.clusterRunsApps, value: false }
+
+  - it: apiServerAuditProfile prefers local over global
+    asserts:
+      - equal: { path: data.apiServerAuditProfile, value: AllRequestBodies }
 
   - it: proxy, noProxy, proxyCIDRs prefer local over global
     asserts:
@@ -127,8 +153,16 @@ tests:
       - equal: { path: data.adIntegration.name, value: "AD Login local" }
       - equal: { path: data.adIntegration.type, value: "LDAP" }
       - equal: { path: data.adIntegration.mappingMethod, value: "claim" }
-      - equal: { path: data.adIntegration.ldap.bindDN, value: "cn=svc-local,dc=local,dc=com" }
-      - equal: { path: data.adIntegration.ldap.url, value: "ldaps://ad-local.example.com/dc=local,dc=com" }
+      - equal:
+          {
+            path: data.adIntegration.ldap.bindDN,
+            value: "cn=svc-local,dc=local,dc=com",
+          }
+      - equal:
+          {
+            path: data.adIntegration.ldap.url,
+            value: "ldaps://ad-local.example.com/dc=local,dc=com",
+          }
       - equal: { path: data.adIntegration.ldap.insecure, value: false }
       - equal:
           path: data.adIntegration.ldap.attributes.email
@@ -152,8 +186,16 @@ tests:
       - equal: { path: data.ldapIntegration.name, value: "LDAP Login local" }
       - equal: { path: data.ldapIntegration.type, value: "LDAP" }
       - equal: { path: data.ldapIntegration.mappingMethod, value: "claim" }
-      - equal: { path: data.ldapIntegration.ldap.bindDN, value: "cn=svc-local,dc=local,dc=com" }
-      - equal: { path: data.ldapIntegration.ldap.url, value: "ldaps://ldap-local.example.com/dc=local,dc=com" }
+      - equal:
+          {
+            path: data.ldapIntegration.ldap.bindDN,
+            value: "cn=svc-local,dc=local,dc=com",
+          }
+      - equal:
+          {
+            path: data.ldapIntegration.ldap.url,
+            value: "ldaps://ldap-local.example.com/dc=local,dc=com",
+          }
       - equal: { path: data.ldapIntegration.ldap.insecure, value: false }
       - equal:
           path: data.ldapIntegration.ldap.attributes.email
@@ -176,13 +218,38 @@ tests:
     asserts:
       - equal: { path: data.services.local.url, value: servicesLocaltUrl-local }
       - notExists: { path: data.services.global }
-      - equal: { path: data.servicesMerged.global.url, value: servicesGlobalUrl-global }
-      - equal: { path: data.servicesMerged.local.url, value: servicesLocaltUrl-local }
-      - equal: { path: data.servicesExtracted.certManager.defaultClusterIssuer, value: certManagerDefaultClusterIssuer-local }
-      - equal: { path: data.servicesExtracted.crossplane.kubeVaultProviderConfigName, value: crossplaneKubeVaultProviderConfigName-local }
-      - equal: { path: data.servicesExtracted.externalSecretsOperator.defaultClusterSecretStore, value: ESODefaultClusterSecretStore-local }
-      - equal: { path: data.servicesExtracted.vault.kubeAuthMountPath, value: vaultKubeAuthMountPath-local }
-      - equal: { path: data.servicesExtracted.vault.name, value: vaultName-local }
+      - equal:
+          {
+            path: data.servicesMerged.global.url,
+            value: servicesGlobalUrl-global,
+          }
+      - equal:
+          {
+            path: data.servicesMerged.local.url,
+            value: servicesLocaltUrl-local,
+          }
+      - equal:
+          {
+            path: data.servicesExtracted.certManager.defaultClusterIssuer,
+            value: certManagerDefaultClusterIssuer-local,
+          }
+      - equal:
+          {
+            path: data.servicesExtracted.crossplane.kubeVaultProviderConfigName,
+            value: crossplaneKubeVaultProviderConfigName-local,
+          }
+      - equal:
+          {
+            path: data.servicesExtracted.externalSecretsOperator.defaultClusterSecretStore,
+            value: ESODefaultClusterSecretStore-local,
+          }
+      - equal:
+          {
+            path: data.servicesExtracted.vault.kubeAuthMountPath,
+            value: vaultKubeAuthMountPath-local,
+          }
+      - equal:
+          { path: data.servicesExtracted.vault.name, value: vaultName-local }
       - equal: { path: data.servicesExtracted.vault.url, value: vaultUrl-local }
 
   - it: imageProxy local overrides global
@@ -198,8 +265,16 @@ tests:
       - equal: { path: data.adIntegration.name, value: "AD Login local" }
       - equal: { path: data.adIntegration.type, value: "LDAP" }
       - equal: { path: data.adIntegration.mappingMethod, value: "claim" }
-      - equal: { path: data.adIntegration.ldap.bindDN, value: "cn=svc-local,dc=local,dc=com" }
-      - equal: { path: data.adIntegration.ldap.url, value: "ldaps://ad-local.example.com/dc=local,dc=com" }
+      - equal:
+          {
+            path: data.adIntegration.ldap.bindDN,
+            value: "cn=svc-local,dc=local,dc=com",
+          }
+      - equal:
+          {
+            path: data.adIntegration.ldap.url,
+            value: "ldaps://ad-local.example.com/dc=local,dc=com",
+          }
       - equal: { path: data.adIntegration.ldap.insecure, value: false }
       - equal:
           path: data.adIntegration.ldap.attributes.email
@@ -223,8 +298,16 @@ tests:
       - equal: { path: data.ldapIntegration.name, value: "LDAP Login local" }
       - equal: { path: data.ldapIntegration.type, value: "LDAP" }
       - equal: { path: data.ldapIntegration.mappingMethod, value: "claim" }
-      - equal: { path: data.ldapIntegration.ldap.bindDN, value: "cn=svc-local,dc=local,dc=com" }
-      - equal: { path: data.ldapIntegration.ldap.url, value: "ldaps://ldap-local.example.com/dc=local,dc=com" }
+      - equal:
+          {
+            path: data.ldapIntegration.ldap.bindDN,
+            value: "cn=svc-local,dc=local,dc=com",
+          }
+      - equal:
+          {
+            path: data.ldapIntegration.ldap.url,
+            value: "ldaps://ldap-local.example.com/dc=local,dc=com",
+          }
       - equal: { path: data.ldapIntegration.ldap.insecure, value: false }
       - equal:
           path: data.ldapIntegration.ldap.attributes.email
