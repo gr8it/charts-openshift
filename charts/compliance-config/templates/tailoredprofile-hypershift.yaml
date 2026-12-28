@@ -25,6 +25,32 @@ spec:
         Also exempt the SCCs shipped with OpenShift and allowed by the default of this variable: restricted-v3, nested-container, insights-runtime-extractor-scc
       value: "^(hostnetwork-v2|nonroot-v2|privileged|restricted-v2|kubevirt-controller|netobserv-ebpf-agent|noobaa-endpoint|rook-ceph|rook-ceph-csi|ceph-csi-op-scc|restricted-v3|nested-container|insights-runtime-extractor-scc)$"
   disableRules:
+    {{- if eq (include "apc-global-overrides.apiServerAuditProfile" $) "None" }}
+    - name: ocp4-audit-logging-enabled
+      rationale: >
+        API server audit logging is intentionally disabled in this environment (audit profile None).
+    - name: ocp4-openshift-api-server-audit-log-path
+      rationale: >
+        API server audit logging is intentionally disabled in this environment (audit profile None), so the audit log path is not relevant.
+    {{- end }}
+    - name: ocp4-etcd-cert-file
+      rationale: >
+        False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_CERT_FILE), but the rule checks only the command line arguments.
+    - name: ocp4-etcd-key-file
+      rationale: >
+        False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_KEY_FILE), but the rule checks only the command line arguments.
+    - name: ocp4-etcd-client-cert-auth
+      rationale: >
+        False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_CLIENT_CERT_AUTH), but the rule checks only the command line arguments.
+    - name: ocp4-etcd-peer-cert-file
+      rationale: >
+        False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_CERT_FILE), but the rule checks only the command line arguments.
+    - name: ocp4-etcd-peer-key-file
+      rationale: >
+        False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_KEY_FILE), but the rule checks only the command line arguments.
+    - name: ocp4-etcd-peer-client-cert-auth
+      rationale: >
+        False positive. Since OpenShift 4.20, etcd of a hosted control plane (HCP) is configured using environment variables (ETCD_PEER_CLIENT_CERT_AUTH), but the rule checks only the command line arguments.
     - name: ocp4-api-server-audit-log-maxbackup
       rationale: >
         This control is not applicable because audit logs are being forwarded to a centralized logging system on the hub cluster. As a result, retaining 10 local rotated copies is unnecessary and does not align with our centralized log retention strategy.

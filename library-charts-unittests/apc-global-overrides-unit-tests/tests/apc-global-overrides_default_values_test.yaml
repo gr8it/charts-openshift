@@ -65,6 +65,17 @@ tests:
       - equal: { path: data.clusterIsHub, value: false }
       - equal: { path: data.clusterRunsApps, value: false }
 
+  - it: apiServerAuditProfile from default values
+    asserts:
+      - equal: { path: data.apiServerAuditProfile, value: Default }
+
+  - it: global apiServerAuditProfile with an invalid value should fail
+    set:
+      global.apc.apiServerAuditProfile: none
+    asserts:
+      - failedTemplate:
+          errorPattern: /global/apc/apiServerAuditProfile
+
   - it: proxy, noProxy, proxyCIDRs from default values
     asserts:
       - notExists:
@@ -99,10 +110,23 @@ tests:
       - equal:
           path: data.servicesMerged
           value: {}
-      - equal: { path: data.servicesExtracted.certManager.defaultClusterIssuer, value: null }
-      - equal: { path: data.servicesExtracted.crossplane.kubeVaultProviderConfigName, value: null }
-      - equal: { path: data.servicesExtracted.externalSecretsOperator.defaultClusterSecretStore, value: null }
-      - equal: { path: data.servicesExtracted.vault.kubeAuthMountPath, value: null }
+      - equal:
+          {
+            path: data.servicesExtracted.certManager.defaultClusterIssuer,
+            value: null,
+          }
+      - equal:
+          {
+            path: data.servicesExtracted.crossplane.kubeVaultProviderConfigName,
+            value: null,
+          }
+      - equal:
+          {
+            path: data.servicesExtracted.externalSecretsOperator.defaultClusterSecretStore,
+            value: null,
+          }
+      - equal:
+          { path: data.servicesExtracted.vault.kubeAuthMountPath, value: null }
       - equal: { path: data.servicesExtracted.vault.name, value: null }
       - equal: { path: data.servicesExtracted.vault.url, value: null }
 
@@ -128,7 +152,8 @@ tests:
       - equal: { path: data.adIntegration.mappingMethod, value: "claim" }
       - equal: { path: data.adIntegration.ldap.bindDN, value: "" }
       - equal: { path: data.adIntegration.ldap.insecure, value: false }
-      - equal: { path: data.adIntegration.ldap.url, value: "ad-merged.example.com" }
+      - equal:
+          { path: data.adIntegration.ldap.url, value: "ad-merged.example.com" }
       - equal:
           path: data.adIntegration.ldap.attributes
           value:
@@ -170,7 +195,11 @@ tests:
       - equal: { path: data.ldapIntegration.mappingMethod, value: "claim" }
       - equal: { path: data.ldapIntegration.ldap.bindDN, value: "" }
       - equal: { path: data.ldapIntegration.ldap.insecure, value: false }
-      - equal: { path: data.ldapIntegration.ldap.url, value: "ldap-merged.example.com" }
+      - equal:
+          {
+            path: data.ldapIntegration.ldap.url,
+            value: "ldap-merged.example.com",
+          }
       - equal:
           path: data.ldapIntegration.ldap.attributes
           value:

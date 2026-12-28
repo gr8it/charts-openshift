@@ -29,6 +29,22 @@ For each cluster, the chart:
 
 The HostedCluster must be in a namespace with the same name as the cluster. An empty list renders only the hub profile.
 
+When a cluster is removed from the list, it is no longer scanned, but its TailoredProfile may stay on the hub, because the Compliance Operator sets an owner reference on it. Delete it manually.
+
+The etcd certificate rules (`ocp4-etcd-cert-file`, `ocp4-etcd-peer-cert-file`, etc.) are disabled in the hosted cluster profiles. Since OpenShift 4.20, etcd of a hosted control plane is configured using environment variables, which the rules do not check.
+
+## Audit Logging
+
+The rules `ocp4-audit-logging-enabled` and `ocp4-openshift-api-server-audit-log-path` are disabled in the hub profile and all hosted cluster profiles if the audit profile is intentionally `None`, e.g. in a QA environment:
+
+```yaml
+global:
+  apc:
+    apiServerAuditProfile: None
+```
+
+The value applies to the hub and all its hosted clusters. It does not change the audit configuration of the clusters.
+
 ## Key Values
 
 ```yaml
