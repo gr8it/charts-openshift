@@ -1,0 +1,77 @@
+suite: Hosted clusters
+templates:
+  - templates/scansettingbinding.yaml
+  - templates/tailoredprofile-apc-ocp4-cis.yaml
+  - templates/tailoredprofile-hypershift.yaml
+release:
+  name: compliance-config
+  namespace: openshift-compliance
+
+tests:
+  - it: should render and bind a profile for each hosted cluster on a hub
+    set:
+      global.apc.cluster.isHub: true
+      hostedClusters: [spokea1]
+    asserts:
+      - template: templates/tailoredprofile-hypershift.yaml
+        hasDocuments:
+          count: 1
+      - template: templates/tailoredprofile-hypershift.yaml
+        equal:
+          path: metadata.name
+          value: apc-spokea1-hypershift
+      - template: templates/tailoredprofile-hypershift.yaml
+        equal:
+          path: spec.setValues[0].value
+          value: spokea1
+      - template: templates/tailoredprofile-hypershift.yaml
+        equal:
+          path: spec.setValues[1].value
+          value: spokea1
+      - template: templates/scansettingbinding.yaml
+        equal:
+          path: profiles[2].name
+          value: apc-spokea1-hypershift
+      - template: templates/tailoredprofile-apc-ocp4-cis.yaml
+        matchRegex:
+          path: spec.setValues[0].value
+          pattern: '\|spokea1\|spokea1-spokea1\|infrastructure-spokea1\|klusterlet-spokea1\)\$$'
+
+  - it: should render only the hub profile when no hosted clusters are set
+    set:
+      global.apc.cluster.isHub: true
+    asserts:
+      - template: templates/tailoredprofile-hypershift.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/scansettingbinding.yaml
+        lengthEqual:
+          path: profiles
+          count: 2
+      - template: templates/tailoredprofile-apc-ocp4-cis.yaml
+        matchRegex:
+          path: spec.setValues[0].value
+          pattern: '\|xca\)\$$'
+
+  - it: should ignore hosted clusters on a spoke
+    set:
+      hostedClusters: [spokea1]
+    asserts:
+      - template: templates/tailoredprofile-hypershift.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/tailoredprofile-apc-ocp4-cis.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/scansettingbinding.yaml
+        lengthEqual:
+          path: profiles
+          count: 1
+
+  - it: should reject an invalid cluster name
+    set:
+      global.apc.cluster.isHub: true
+      hostedClusters: ["Dev_01"]
+    asserts:
+      - failedTemplate:
+          errorPattern: hostedClusters
