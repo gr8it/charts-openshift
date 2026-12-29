@@ -1,0 +1,24 @@
+{{- /* the operator creates this resource itself, except for PLATFORM=HyperShift */}}
+{{- if eq (include "apc-global-overrides.clusterType" .) "hcp" }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: compliance
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "compliance-config.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: compliance
+      rules:
+        - alert: NonCompliant
+          annotations:
+            summary: The cluster is out-of-compliance
+            description: {{ "The compliance suite {{ $labels.name }} returned as NON-COMPLIANT, ERROR, or INCONSISTENT" | quote }}
+          expr: compliance_operator_compliance_state{namespace="{{ .Release.Namespace }}"} > 0
+          for: 15m
+          labels:
+            severity: warning
+            vendor: aspecta
+            team: platform
+{{- end }}

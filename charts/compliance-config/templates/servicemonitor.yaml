@@ -1,0 +1,21 @@
+{{- /* the operator creates this resource itself, except for PLATFORM=HyperShift */}}
+{{- if eq (include "apc-global-overrides.clusterType" .) "hcp" }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: metrics
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "compliance-config.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "compliance-config.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: metrics-co
+      path: /metrics-co
+      scheme: https
+      tlsConfig:
+        caFile: /etc/prometheus/configmaps/serving-certs-ca-bundle/service-ca.crt
+        serverName: metrics.{{ .Release.Namespace }}.svc
+{{- end }}

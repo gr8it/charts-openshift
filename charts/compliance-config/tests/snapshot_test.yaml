@@ -11,3 +11,9 @@ tests:
   - it: manifests should match snapshot with hub cluster (multiple profiles)
     asserts:
       - matchSnapshot: {}
+
+  - it: manifests should match snapshot with spoke cluster
+    values:
+      - ../values.example.spoke.yaml
+    asserts:
+      - matchSnapshot: {}

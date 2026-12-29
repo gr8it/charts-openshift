@@ -5,6 +5,14 @@ All notable changes to this component will be documented in this file.
 The format is based on [Common Changelog](https://common-changelog.org/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-29
+
+_(SPEXAPC-34977)_
+
+### Added
+
+- add metrics Service, ServiceMonitor and PrometheusRule with the `NonCompliant` alert for hosted (spoke) clusters, where the operator doesn't create them. Restart the operator after the upgrade
+
 ## [2.0.1] - 2026-12-28
 
 _(SPEXAPC-34977)_
