@@ -1,0 +1,21 @@
+{{- /* the operator creates this resource itself, except for PLATFORM=HyperShift */}}
+{{- if eq (include "apc-global-overrides.clusterType" .) "hcp" }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: metrics
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "compliance-config.labels" . | nindent 4 }}
+  annotations:
+    service.beta.openshift.io/serving-cert-secret-name: compliance-operator-serving-cert
+spec:
+  type: ClusterIP
+  selector:
+    name: compliance-operator
+  ports:
+    - name: metrics-co
+      port: 8585
+      targetPort: 8585
+      protocol: TCP
+{{- end }}

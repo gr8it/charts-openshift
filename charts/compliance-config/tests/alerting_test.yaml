@@ -1,0 +1,54 @@
+suite: Alerting
+templates:
+  - templates/service-metrics.yaml
+  - templates/servicemonitor.yaml
+  - templates/prometheusrule.yaml
+release:
+  name: compliance-config
+  namespace: openshift-compliance
+
+tests:
+  - it: should render alerting resources on a hosted cluster
+    values:
+      - ../values.example.spoke.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+
+  - it: should not render alerting resources on a hub
+    values:
+      - ../values.example.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should not render alerting resources if the cluster type is not set
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should select the service labels in the ServiceMonitor
+    values:
+      - ../values.example.spoke.yaml
+    asserts:
+      - template: templates/service-metrics.yaml
+        isSubset:
+          path: metadata.labels
+          content:
+            app.kubernetes.io/name: compliance-config
+            app.kubernetes.io/instance: compliance-config
+      - template: templates/servicemonitor.yaml
+        equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: compliance-config
+            app.kubernetes.io/instance: compliance-config
+
+  - it: should keep the Prometheus label template in the alert description
+    values:
+      - ../values.example.spoke.yaml
+    template: templates/prometheusrule.yaml
+    asserts:
+      - equal:
+          path: spec.groups[0].rules[0].annotations.description
+          value: "The compliance suite {{ $labels.name }} returned as NON-COMPLIANT, ERROR, or INCONSISTENT"

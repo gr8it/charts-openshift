@@ -45,6 +45,18 @@ global:
 
 The value applies to the hub and all its hosted clusters. It does not change the audit configuration of the clusters.
 
+## Alerting
+
+The Compliance Operator creates the `metrics` Service, the ServiceMonitor and the PrometheusRule with the `NonCompliant` alert itself, but not if it is installed with `PLATFORM=HyperShift`, which is used on hosted clusters. The chart therefore renders them on clusters with `global.apc.cluster.type: hcp`.
+
+The operator waits for the serving certificate of the Service only 5 minutes after its start. Restart it after the Service is created for the first time:
+
+```bash
+oc rollout restart deployment/compliance-operator -n openshift-compliance
+```
+
+On hub clusters, install the operator with `PLATFORM=OpenShift`, otherwise the alert is missing.
+
 ## Key Values
 
 ```yaml
@@ -63,5 +75,5 @@ Except for the hosted cluster profiles, the bound profiles are defined by the ch
 - Install `compliance-operator` chart first to ensure the operator exists. On hub clusters, the TailoredProfiles are verified with operator v1.10.1.
 - Install `compliance-config` in the same namespace.
   - On hub clusters, TailoredProfiles automatically render via `clusterIsHub` detection from `apc-global-overrides`.
-  - On spoke clusters, only ScanSetting and ScanSettingBinding render (no TailoredProfiles).
+  - On spoke clusters, ScanSetting, ScanSettingBinding and the [alerting](#alerting) resources render (no TailoredProfiles).
 - Namespace is created by ArgoCD with labels: `openshift.io/cluster-monitoring=true` and `pod-security.kubernetes.io/enforce=privileged`.
